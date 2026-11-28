@@ -18,6 +18,8 @@ const HEADING_RE = /^(#{1,3})\s+(.+)$/;
 const INLINE_TABLE_REF_RE = /\[table:([^\]]+)\]/g;
 const TABLE_SEPARATOR_RE = /^\|[\s:|-]+\|$/;
 const TOOLTIP_PREFIX = '[tooltip:';
+const MONSTER_OPEN = '[monster]';
+const MONSTER_CLOSE = '[/monster]';
 
 /**
  * Разбирает инлайновую разметку в массив токенов:
@@ -108,6 +110,39 @@ export const parseMarkdown = (text) => {
     if (!line) {
       flushParagraph();
       i += 1;
+      continue;
+    }
+
+    // Блок монстра/статблока: [monster] ... [/monster]
+    if (line === MONSTER_OPEN) {
+      flushParagraph();
+      i += 1;
+      const body = [];
+      let closed = false;
+      while (i < lines.length) {
+        const current = lines[i].trim();
+        if (current === MONSTER_CLOSE) {
+          closed = true;
+          i += 1;
+          break;
+        }
+        body.push(lines[i]);
+        i += 1;
+      }
+      if (!closed) {
+        blocks.push({ type: 'monster', error: 'Незакрытый блок [monster]' });
+        break;
+      }
+      try {
+        const data = JSON.parse(body.join('\n'));
+        if (data && typeof data === 'object' && !Array.isArray(data)) {
+          blocks.push({ type: 'monster', data });
+        } else {
+          blocks.push({ type: 'monster', error: 'Блок [monster] должен содержать JSON-объект' });
+        }
+      } catch {
+        blocks.push({ type: 'monster', error: 'Некорректный JSON в блоке [monster]' });
+      }
       continue;
     }
 
