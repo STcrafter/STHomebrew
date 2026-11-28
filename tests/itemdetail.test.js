@@ -218,3 +218,62 @@ test('subclass detail renders a tooltip marker instead of raw markup', async () 
     else globalThis.localStorage = savedLocalStorage;
   }
 });
+
+test('markdown monster block renders inside item description', async () => {
+  const savedLocalStorage = globalThis.localStorage;
+  globalThis.localStorage = { getItem: () => null, setItem: () => {} };
+  const server = await createServer({
+    appType: 'custom',
+    logLevel: 'silent',
+    server: { middlewareMode: true, watch: null },
+  });
+  await primeStore(server);
+  let item;
+  let originalDescription;
+  try {
+    const { default: ItemDetail } = await server.ssrLoadModule('/src/pages/ItemDetail.jsx');
+    const { FavoritesProvider } = await server.ssrLoadModule('/src/context/FavoritesContext.jsx');
+    const { data } = await server.ssrLoadModule('/src/data/index.js');
+    item = data.feats[0];
+    originalDescription = item.description;
+    item.description = [
+      'До блока',
+      '',
+      '[monster]',
+      '{"name":"Тестовый монстр","type":"Объект","armor_class":"10","hit_points":"5","actions":[{"name":"Проверка","description":"Работает"}]}',
+      '[/monster]',
+      '',
+      'После блока',
+    ].join('\n');
+
+    const html = renderToStaticMarkup(
+      React.createElement(
+        StaticRouter,
+        { location: `/category/feats/${item.id}` },
+        React.createElement(
+          FavoritesProvider,
+          null,
+          React.createElement(
+            Routes,
+            null,
+            React.createElement(Route, {
+              path: '/category/:category/:id',
+              element: React.createElement(ItemDetail),
+            })
+          )
+        )
+      )
+    );
+
+    assert.match(html, /Тестовый монстр/);
+    assert.match(html, /Проверка/);
+    assert.match(html, /До блока/);
+    assert.match(html, /После блока/);
+    assert.ok(!html.includes('[monster]'));
+  } finally {
+    if (item) item.description = originalDescription;
+    await server.close();
+    if (savedLocalStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = savedLocalStorage;
+  }
+});
