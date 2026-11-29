@@ -1,6 +1,7 @@
 import { Fragment, useMemo } from 'react';
 import { tables } from '../data/tables.js';
 import { parseMarkdown, parseInline } from '../utils/markdown.js';
+import StatBlock from './StatBlock';
 import styles from './Markdown.module.css';
 
 /** Превращает токены инлайновой разметки в React-элементы */
@@ -98,6 +99,19 @@ const renderBlock = (block, index, prefixNode = null) => {
     }
     case 'table':
       return renderTable(block.headers, block.rows, key);
+    case 'monster':
+      if (block.error) {
+        return (
+          <p key={key} className={styles.monsterError} role="alert">
+            {`⚠️ ${block.error}`}
+          </p>
+        );
+      }
+      return (
+        <div key={key} className={styles.monsterBlock}>
+          <StatBlock monster={block.data} compact />
+        </div>
+      );
     case 'paragraph':
       return renderParagraph(block.text, key, prefixNode);
     default:

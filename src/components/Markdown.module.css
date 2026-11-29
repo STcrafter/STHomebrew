@@ -101,6 +101,17 @@
   text-indent: 0;
 }
 
+.markdown .monsterBlock {
+  margin: 1rem 0;
+}
+
+.markdown .monsterError {
+  margin: 0.8rem 0;
+  color: var(--danger, #e5484d);
+  font-style: italic;
+  text-indent: 0;
+}
+
 /* ----- Тултип: [tooltip: текст] ----- */
 .markdown .tooltip {
   position: relative;

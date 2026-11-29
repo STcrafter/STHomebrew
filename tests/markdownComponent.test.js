@@ -129,3 +129,37 @@ test('feature description renders a tooltip and bold-italic name', () => {
   assert.match(html, /data-tip="Подсказка"/);
   assert.ok(!html.includes('[tooltip:'));
 });
+
+test('monster block renders a compact statblock', () => {
+  const md = [
+    '[monster]',
+    '{',
+    '  "name": "Мгновенная баррикада",',
+    '  "type": "Предмет переменного размера",',
+    '  "armor_class": "12 + уровень заклинания",',
+    '  "hit_points": "10 × уровень заклинания",',
+    '  "damage_immunities": ["Яд", "Психика"],',
+    '  "actions": [{"name":"Взрывная разборка","description":"Если хиты баррикады опускаются до 0..."}]',
+    '}',
+    '[/monster]',
+  ].join('\n');
+  const html = renderMarkdown(md);
+  assert.match(html, /Мгновенная баррикада/);
+  assert.match(html, /12 \+ уровень заклинания/);
+  assert.match(html, /Взрывная разборка/);
+  assert.ok(!html.includes('[monster]'));
+});
+
+test('invalid monster block renders an alert warning', () => {
+  const html = renderMarkdown('[monster]\n{bad}\n[/monster]');
+  assert.match(html, /role="alert"/);
+  assert.match(html, /Некорректный JSON в блоке \[monster\]/);
+  assert.ok(!html.includes('<script'));
+});
+
+test('monster block renders alongside surrounding markdown', () => {
+  const html = renderMarkdown('До\n\n[monster]\n{"name":"Тест","type":"Объект"}\n[/monster]\n\nПосле');
+  assert.match(html, />До</);
+  assert.match(html, /Тест/);
+  assert.match(html, />После</);
+});

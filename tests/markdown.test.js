@@ -40,3 +40,56 @@ test('heading and pipe-table rows are checked before inline references', () => {
     { type: 'table', headers: ['A', 'B'], rows: [['x [table:y]', 'z']] },
   ]);
 });
+
+test('monster block parses JSON object into a monster block', () => {
+  assert.deepEqual(
+    parseMarkdown('[monster]\n{"name":"Баррикада","armor_class":"15","actions":[{"name":"Удар","description":"..."}]}\n[/monster]'),
+    [{
+      type: 'monster',
+      data: {
+        name: 'Баррикада',
+        armor_class: '15',
+        actions: [{ name: 'Удар', description: '...' }],
+      },
+    }]
+  );
+});
+
+test('monster block splits surrounding paragraphs', () => {
+  const blocks = parseMarkdown('до\n\n[monster]\n{"name":"Тест"}\n[/monster]\n\nпосле');
+  assert.deepEqual(blocks, [
+    { type: 'paragraph', text: 'до' },
+    { type: 'monster', data: { name: 'Тест' } },
+    { type: 'paragraph', text: 'после' },
+  ]);
+});
+
+test('invalid monster JSON becomes an error block', () => {
+  const blocks = parseMarkdown('[monster]\n{bad json}\n[/monster]');
+  assert.equal(blocks.length, 1);
+  assert.equal(blocks[0].type, 'monster');
+  assert.equal(typeof blocks[0].error, 'string');
+  assert.ok(blocks[0].error.length > 0);
+});
+
+test('monster block without closing delimiter becomes an error block', () => {
+  const blocks = parseMarkdown('[monster]\n{"name":"Тест"}');
+  assert.deepEqual(blocks, [{ type: 'monster', error: 'Незакрытый блок [monster]' }]);
+});
+
+test('non-object monster JSON becomes an error block', () => {
+  for (const raw of ['[]', 'null', '"x"', '1']) {
+    const blocks = parseMarkdown(`[monster]\n${raw}\n[/monster]`);
+    assert.equal(blocks[0].type, 'monster', raw);
+    assert.equal(blocks[0].error, 'Блок [monster] должен содержать JSON-объект');
+  }
+});
+
+test('monster markers inside heading and pipe table are not parsed', () => {
+  assert.deepEqual(parseMarkdown('# [monster]'), [
+    { type: 'heading', level: 1, text: '[monster]' },
+  ]);
+  assert.deepEqual(parseMarkdown('| A | B |\n| --- | --- |\n| [monster] | x |'), [
+    { type: 'table', headers: ['A', 'B'], rows: [['[monster]', 'x']] },
+  ]);
+});
