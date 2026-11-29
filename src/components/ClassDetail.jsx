@@ -283,7 +283,9 @@ export default function ClassDetail({ classData }) {
           </select>
           {selectedSubclass && (
             <div className={styles.subclassDescription}>
-              {subclasses.find(s => s.name === selectedSubclass)?.description || 'Описание подкласса отсутствует'}
+              <Markdown
+                content={subclasses.find((s) => s.name === selectedSubclass)?.description || 'Описание подкласса отсутствует'}
+              />
             </div>
           )}
         </div>
