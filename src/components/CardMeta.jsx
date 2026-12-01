@@ -54,7 +54,7 @@ export default function CardMeta({ category, item, styles }) {
   if (category === 'subclasses') {
     return (
       <div className={metaClassName}>
-        <span>{item.class}</span>
+        <span>{item.class || item.class_id || 'Класс не указан'}</span>
         {item.tags && item.tags.length > 0 && (
           <span>{item.tags.slice(0, 3).join(', ')}</span>
         )}

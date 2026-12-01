@@ -305,6 +305,16 @@
   line-height: 1.4;
 }
 
+.subclassDescription p.subclassSource {
+  background: none;
+  border: none;
+  margin: 0 0 0.8rem 0;
+  padding: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--text-light);
+}
+
 /* ===== Предыстории ===== */
 .backgroundBlock {
   background: var(--bg-card);

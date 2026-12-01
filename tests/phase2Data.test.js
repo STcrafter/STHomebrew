@@ -1,0 +1,119 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import classes from '../src/data/classes.js';
+import subclasses from '../src/data/subclasses.js';
+import { featureDictionary, resolveFeature } from '../src/data/features.js';
+import { progressions } from '../src/data/progression.js';
+
+const dancer = classes.find((classData) => classData.id === 'class-dancer');
+const allFeatures = [
+  ...(dancer?.features || []),
+  ...subclasses.flatMap((subclass) => subclass.features || []),
+];
+
+test('class and subclass provenance is optional but Dancer is attributed', () => {
+  assert.equal(dancer.source, 'Complete Dancer (2024)');
+  assert.equal(dancer.author, 'Mage Hand Press');
+
+  const dancerSubclasses = subclasses.filter((subclass) => subclass.class_id === dancer.id);
+  assert.equal(dancerSubclasses.length, 15);
+  for (const subclass of dancerSubclasses) {
+    assert.equal(subclass.source, dancer.source);
+    assert.equal(subclass.author, dancer.author);
+  }
+
+  for (const subclass of subclasses.filter((entry) => entry.class_id !== dancer.id)) {
+    assert.ok(!Object.hasOwn(subclass, 'source') || typeof subclass.source === 'string');
+    assert.ok(!Object.hasOwn(subclass, 'author') || typeof subclass.author === 'string');
+  }
+});
+
+test('hit points replace the single hit die with three display lines', () => {
+  assert.equal(Object.hasOwn(dancer, 'hit_die'), false);
+  assert.deepEqual(Object.keys(dancer.hit_points), ['die', 'first', 'higher']);
+  assert.equal(dancer.hit_points.die, 'd8');
+  assert.match(dancer.hit_points.first, /8 \+/);
+  assert.match(dancer.hit_points.higher, /d8/);
+  assert.ok(dancer.hit_points.first !== dancer.hit_points.higher);
+});
+
+test('multiclass requirements are reference strings only', () => {
+  assert.deepEqual(dancer.multiclass.requirements, ['Dexterity 13', 'Charisma 13']);
+  assert.equal(typeof dancer.multiclass.gains, 'string');
+  assert.ok(dancer.multiclass.gains.length > 0);
+});
+
+test('equipment uses choices plus gold', () => {
+  assert.ok(Array.isArray(dancer.equipment.choices));
+  assert.ok(dancer.equipment.choices.length > 0);
+  for (const choice of dancer.equipment.choices) {
+    assert.ok(Array.isArray(choice.a));
+    assert.ok(Array.isArray(choice.b));
+  }
+  assert.equal(dancer.equipment.gold, '2к4 × 10');
+});
+
+test('every feature has a stable id and an explicit optional flag', () => {
+  const ids = new Set();
+  for (const feature of allFeatures) {
+    assert.equal(typeof feature.id, 'string', `${feature.name}: missing id`);
+    assert.ok(feature.id.length > 0, `${feature.name}: empty id`);
+    assert.ok(!ids.has(feature.id), `duplicate feature id: ${feature.id}`);
+    ids.add(feature.id);
+    assert.equal(typeof feature.optional, 'boolean', `${feature.id}: missing optional flag`);
+  }
+});
+
+test('repeated typical features are stored as refs to one dictionary', () => {
+  const classRefs = dancer.features.filter((feature) => feature.ref);
+  assert.equal(classRefs.filter((feature) => feature.ref === 'ability-score-improvement').length, 4);
+  assert.equal(classRefs.filter((feature) => feature.ref === 'subclass-feature').length, 3);
+
+  for (const feature of classRefs) {
+    assert.equal(Object.hasOwn(feature, 'description'), false);
+    const resolved = resolveFeature(feature);
+    assert.equal(resolved.name, featureDictionary[feature.ref].name);
+    assert.equal(resolved.description, featureDictionary[feature.ref].description);
+  }
+
+  const asiNames = dancer.features
+    .filter((feature) => feature.ref === 'ability-score-improvement')
+    .map((feature) => resolveFeature(feature).name);
+  assert.deepEqual(new Set(asiNames), new Set(['Ability Score Improvement']));
+});
+
+test('nested subclasses are compiled from the standalone id-based source', () => {
+  const standaloneById = new Map(subclasses.map((subclass) => [subclass.id, subclass]));
+  assert.deepEqual(
+    dancer.subclasses.map((subclass) => subclass.id),
+    dancer.subclass_ids
+  );
+  for (const subclass of dancer.subclasses) {
+    assert.equal(standaloneById.get(subclass.id), subclass);
+    assert.equal(subclass.class_id, dancer.id);
+  }
+});
+
+test('class tables come from progression.csv rather than hand-written JSON', () => {
+  const csv = fs.readFileSync('src/data/tables/progression.csv', 'utf8');
+  const lines = csv.trim().split(/\r?\n/);
+  assert.equal(lines.length, 21, 'progression.csv must have a header and 20 levels');
+  assert.match(lines[0], /class_id,level,proficiency_bonus/);
+
+  const dancerRows = progressions[dancer.id];
+  assert.equal(dancerRows.length, 20);
+  assert.deepEqual(
+    dancerRows.map((row) => row.level),
+    Array.from({ length: 20 }, (_, index) => index + 1)
+  );
+  assert.equal(dancer.class_table, dancerRows);
+
+  const source = fs.readFileSync('src/data/classes.js', 'utf8');
+  assert.ok(!source.includes('"class_table"'), 'class_table must not be hand-written in classes.js');
+});
+
+test('grouped columns are data, not a special-case table', () => {
+  const groups = dancer.columns.map((column) => column.group);
+  assert.deepEqual(groups, ['Танец', 'Танец']);
+});

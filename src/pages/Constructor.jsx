@@ -117,8 +117,13 @@ export default function Constructor() {
         try {
           obj[f.key] = JSON.parse(val);
         } catch {
-          invalidJson.push(f.label);
-          obj[f.key] = val;
+          const looksLikeJson = /^[[{]/.test(val.trim());
+          if (f.allowString && !looksLikeJson) {
+            obj[f.key] = val;
+          } else {
+            invalidJson.push(f.label);
+            obj[f.key] = val;
+          }
         }
         return;
       }

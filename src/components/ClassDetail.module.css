@@ -76,8 +76,28 @@
 
 .subclassDescription {
   margin-top: 0.5rem;
-  font-style: italic;
   color: var(--text-muted);
+}
+
+.subclassSource {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.85rem;
+  color: var(--text-light);
+}
+
+.equipmentChoices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.equipmentChoice p,
+.equipmentGold {
+  margin: 0.2rem 0;
+}
+
+.equipmentGold {
+  color: var(--text-secondary);
 }
 
 .classTable {

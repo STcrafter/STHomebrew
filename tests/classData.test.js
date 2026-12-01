@@ -54,32 +54,59 @@ test('proficiency bonus matches the level formula', () => {
   }
 });
 
-test('subclass feature levels belong to the class progression', () => {
+test('subclass feature levels and class links use the shared subclass source', () => {
+  const classesById = new Map(classes.map((classData) => [classData.id, classData]));
+  const subclassesById = new Map(subclasses.map((subclass) => [subclass.id, subclass]));
+  const missingClassData = new Set();
+
+  for (const subclass of subclasses) {
+    assert.equal(
+      typeof subclass.class_id,
+      'string',
+      `${subclass.id}: не указан class_id`
+    );
+
+    const classData = classesById.get(subclass.class_id);
+    if (!classData) missingClassData.add(subclass.class_id);
+    const levels = classData ? classLevels(classData) : new Set(LEVELS);
+    assertSubclassLevels(levels, classData?.id ?? subclass.class_id, subclass);
+  }
+
+  // Nested subclasses must be references to the same records, not copies.
   for (const classData of classes) {
-    const levels = classLevels(classData);
     for (const subclass of classData.subclasses || []) {
-      assertSubclassLevels(levels, classData.id, subclass);
+      assert.equal(
+        subclassesById.get(subclass.id),
+        subclass,
+        `${classData.id}: подкласс ${subclass.id} не скомпилирован из subclasses.js`
+      );
+      assert.equal(
+        subclass.class_id,
+        classData.id,
+        `${classData.id}: подкласс ${subclass.id} ссылается на другой класс`
+      );
     }
   }
 
-  // У standalone-подклассов может не быть класса в classes.js.
-  // В этом случае проверяем их уровни по стандартной прогрессии 1-20.
-  const classesByName = new Map(classes.map((classData) => [classData.name, classData]));
-  const missingClassData = new Set();
-  let checked = 0;
-
-  for (const subclass of subclasses) {
-    const classData = classesByName.get(subclass.class);
-    const levels = classData ? classLevels(classData) : new Set(LEVELS);
-    if (!classData) missingClassData.add(subclass.class);
-    assertSubclassLevels(levels, classData?.id ?? subclass.class, subclass);
-    checked += 1;
-  }
-
   assert.equal(
-    checked,
+    subclassesById.size,
     subclasses.length,
-    `Проверено ${checked} из ${subclasses.length} standalone-подклассов; нет данных класса: ${[...missingClassData].join(', ') || 'нет'}`
+    'в subclasses.js повторяются id подклассов'
+  );
+
+  // These subclasses reference external classes that do not have a class page yet.
+  // Their levels are still checked against the standard 1-20 progression above.
+  assert.deepEqual(
+    [...missingClassData].sort(),
+    [
+      'class-artificer',
+      'class-barbarian',
+      'class-bard',
+      'class-cleric',
+      'class-druid',
+      'class-fighter',
+      'class-monk',
+    ]
   );
 });
 
