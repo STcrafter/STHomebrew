@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24.15"
+  },
   "scripts": {
     "generate-tables": "node scripts/generateTables.js",
     "dev": "vite dev",
