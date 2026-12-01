@@ -74,6 +74,7 @@
       { key: 'proficiencies', label: 'Владения (JSON)', type: 'json', placeholder: '{"armor": ["Лёгкая броня"]}' },
       { key: 'equipment', label: 'Снаряжение', type: 'textarea', rows: 2 },
       { key: 'class_table', label: 'Таблица классов (JSON)', type: 'json', placeholder: '[{"level": 1, "proficiency_bonus": 2}]' },
+      { key: 'columns', label: 'Колонки таблицы классов (JSON)', type: 'json', placeholder: '[{"key": "dances", "label": "Танцы"}]' },
       { key: 'features', label: 'Способности (массив)', type: 'array', subfields: [
         { key: 'level', label: 'Уровень', type: 'number' },
         { key: 'name', label: 'Название', type: 'text' },
@@ -81,6 +82,7 @@
       ] },
       { key: 'subclasses', label: 'Подклассы (JSON)', type: 'json', placeholder: '[{"name": "...", "features": []}]' },
       { key: 'tables', label: 'Дополнительные таблицы (JSON)', type: 'json', placeholder: '[{"title": "...", "headers": [], "rows": []}]' },
+      { key: 'minions', label: 'Прислужники (JSON)', type: 'json', placeholder: '[{"name": "...", "statblock_id": "monster-id"}]' },
     ],
   },
   subclasses: {

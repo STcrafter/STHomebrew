@@ -150,6 +150,26 @@ test('monster block renders a compact statblock', () => {
   assert.ok(!html.includes('[monster]'));
 });
 
+test('same-line monster block renders instead of showing its JSON', () => {
+  const html = renderMarkdown('[monster]{"name":"Тест","type":"Объект"}[/monster]');
+  assert.match(html, /Тест/);
+  assert.ok(!html.includes('{&quot;name&quot;'));
+  assert.ok(!html.includes('[monster]'));
+});
+
+test('monster block renders every entry from an array', () => {
+  const html = renderMarkdown('[monster][{"name":"Первый"},{"name":"Второй"}][/monster]');
+  assert.match(html, /Первый/);
+  assert.match(html, /Второй/);
+});
+
+test('unknown statblock id renders an accessible warning', () => {
+  const html = renderMarkdown('[monster]"__missing_statblock__"[/monster]');
+  assert.match(html, /role="alert"/);
+  assert.match(html, /__missing_statblock__/);
+  assert.match(html, /не найден/);
+});
+
 test('invalid monster block renders an alert warning', () => {
   const html = renderMarkdown('[monster]\n{bad}\n[/monster]');
   assert.match(html, /role="alert"/);

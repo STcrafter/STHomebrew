@@ -1,6 +1,7 @@
 import { Fragment, useMemo } from 'react';
 import { tables } from '../data/tables.js';
 import { parseMarkdown, parseInline } from '../utils/markdown.js';
+import { resolveStatblocks } from '../utils/statblocks.js';
 import StatBlock from './StatBlock';
 import styles from './Markdown.module.css';
 
@@ -99,7 +100,7 @@ const renderBlock = (block, index, prefixNode = null) => {
     }
     case 'table':
       return renderTable(block.headers, block.rows, key);
-    case 'monster':
+    case 'monster': {
       if (block.error) {
         return (
           <p key={key} className={styles.monsterError} role="alert">
@@ -107,11 +108,22 @@ const renderBlock = (block, index, prefixNode = null) => {
           </p>
         );
       }
+      const entries = Array.isArray(block.data) ? block.data : [block.data];
+      const monsters = resolveStatblocks(entries);
       return (
         <div key={key} className={styles.monsterBlock}>
-          <StatBlock monster={block.data} compact />
+          {monsters.map((monster, monsterIndex) => (
+            monster.missing ? (
+              <p key={monsterIndex} className={styles.monsterError} role="alert">
+                {`⚠️ Статблок «${monster.id}» не найден`}
+              </p>
+            ) : (
+              <StatBlock key={monsterIndex} monster={monster} compact />
+            )
+          ))}
         </div>
       );
+    }
     case 'paragraph':
       return renderParagraph(block.text, key, prefixNode);
     default:

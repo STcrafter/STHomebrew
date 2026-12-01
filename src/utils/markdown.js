@@ -114,35 +114,51 @@ export const parseMarkdown = (text) => {
     }
 
     // Блок монстра/статблока: [monster] ... [/monster]
-    if (line === MONSTER_OPEN) {
+    if (line.startsWith(MONSTER_OPEN)) {
       flushParagraph();
-      i += 1;
-      const body = [];
-      let closed = false;
-      while (i < lines.length) {
-        const current = lines[i].trim();
-        if (current === MONSTER_CLOSE) {
-          closed = true;
+      const sameLine = line.slice(MONSTER_OPEN.length);
+      const closeIndex = sameLine.indexOf(MONSTER_CLOSE);
+      let body = '';
+      let trailing = '';
+
+      if (closeIndex !== -1) {
+        body = sameLine.slice(0, closeIndex);
+        trailing = sameLine.slice(closeIndex + MONSTER_CLOSE.length).trim();
+        i += 1;
+      } else {
+        const collected = sameLine ? [sameLine] : [];
+        let closed = false;
+        i += 1;
+        while (i < lines.length) {
+          const current = lines[i].trim();
+          if (current === MONSTER_CLOSE) {
+            closed = true;
+            i += 1;
+            break;
+          }
+          collected.push(lines[i]);
           i += 1;
+        }
+        if (!closed) {
+          blocks.push({ type: 'monster', error: 'Незакрытый блок [monster]' });
           break;
         }
-        body.push(lines[i]);
-        i += 1;
+        body = collected.join('\n');
       }
-      if (!closed) {
-        blocks.push({ type: 'monster', error: 'Незакрытый блок [monster]' });
-        break;
-      }
+
       try {
-        const data = JSON.parse(body.join('\n'));
-        if (data && typeof data === 'object' && !Array.isArray(data)) {
+        const data = JSON.parse(body);
+        const isObject = data && typeof data === 'object' && !Array.isArray(data);
+        if (isObject || Array.isArray(data) || typeof data === 'string') {
           blocks.push({ type: 'monster', data });
         } else {
-          blocks.push({ type: 'monster', error: 'Блок [monster] должен содержать JSON-объект' });
+          blocks.push({ type: 'monster', error: 'Блок [monster] должен содержать JSON-объект, массив или строку' });
         }
       } catch {
         blocks.push({ type: 'monster', error: 'Некорректный JSON в блоке [monster]' });
       }
+
+      if (trailing) paragraph.push(trailing);
       continue;
     }
 

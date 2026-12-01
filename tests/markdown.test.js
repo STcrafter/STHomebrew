@@ -77,12 +77,38 @@ test('monster block without closing delimiter becomes an error block', () => {
   assert.deepEqual(blocks, [{ type: 'monster', error: 'Незакрытый блок [monster]' }]);
 });
 
-test('non-object monster JSON becomes an error block', () => {
-  for (const raw of ['[]', 'null', '"x"', '1']) {
+test('primitive monster JSON becomes an error block', () => {
+  for (const raw of ['null', 'true', '1']) {
     const blocks = parseMarkdown(`[monster]\n${raw}\n[/monster]`);
     assert.equal(blocks[0].type, 'monster', raw);
-    assert.equal(blocks[0].error, 'Блок [monster] должен содержать JSON-объект');
+    assert.equal(blocks[0].error, 'Блок [monster] должен содержать JSON-объект, массив или строку');
   }
+});
+
+test('monster block accepts an array of statblock entries', () => {
+  assert.deepEqual(
+    parseMarkdown('[monster]\n[{"name":"Тест"}, "skeleton"]\n[/monster]'),
+    [{ type: 'monster', data: [{ name: 'Тест' }, 'skeleton'] }]
+  );
+});
+
+test('monster block accepts a registry id string', () => {
+  assert.deepEqual(parseMarkdown('[monster]\n"skeleton"\n[/monster]'), [
+    { type: 'monster', data: 'skeleton' },
+  ]);
+});
+
+test('same-line monster block is parsed instead of rendered as text', () => {
+  assert.deepEqual(parseMarkdown('[monster]{"name":"Тест"}[/monster]'), [
+    { type: 'monster', data: { name: 'Тест' } },
+  ]);
+});
+
+test('same-line monster block keeps trailing text as a paragraph', () => {
+  assert.deepEqual(parseMarkdown('[monster]{"name":"Тест"}[/monster] после'), [
+    { type: 'monster', data: { name: 'Тест' } },
+    { type: 'paragraph', text: 'после' },
+  ]);
 });
 
 test('monster markers inside heading and pipe table are not parsed', () => {

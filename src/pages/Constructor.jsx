@@ -141,6 +141,9 @@ export default function Constructor() {
 
     if (invalidJson.length > 0) {
       setError(`Проверьте JSON в полях: ${invalidJson.join(', ')}`);
+      setGeneratedCode('');
+      setCopyStatus('');
+      return;
     }
     const code = JSON.stringify(obj, null, 2);
     setGeneratedCode(code);

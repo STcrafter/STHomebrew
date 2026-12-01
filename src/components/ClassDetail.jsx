@@ -7,8 +7,6 @@ import { pluralizeRu } from '../utils/helpers';
 const columnLabels = {
   level: 'Уровень',
   proficiency_bonus: 'Бонус мастерства',
-  dances: 'Танцы',
-  dance_die: 'Кость танца',
 };
 
 export default function ClassDetail({ classData }) {
@@ -31,6 +29,10 @@ export default function ClassDetail({ classData }) {
   );
   const classTable = Array.isArray(classData?.class_table) ? classData.class_table : [];
   const tables = Array.isArray(classData?.tables) ? classData.tables : [];
+  const classColumns = useMemo(
+    () => (Array.isArray(classData?.columns) ? classData.columns : []),
+    [classData]
+  );
 
   const displayFeatures = useMemo(() => {
     const baseFeatures = features.map(f => ({ ...f, isSubclass: false }));
@@ -126,10 +128,27 @@ export default function ClassDetail({ classData }) {
     return classTable.find(row => Number(row.level) === Number(level));
   };
 
+  const getColumnLabel = (key) => {
+    if (columnLabels[key]) return columnLabels[key];
+    const column = classColumns.find((entry) => entry && entry.key === key);
+    return column?.label || key;
+  };
+
   const extraColumns = () => {
-    if (classTable.length === 0) return [];
-    const firstRow = classTable[0];
-    return Object.keys(firstRow).filter(key => key !== 'level');
+    const keys = new Set();
+    if (classTable.some((row) => row && Object.hasOwn(row, 'proficiency_bonus'))) {
+      keys.add('proficiency_bonus');
+    }
+    classColumns.forEach((column) => {
+      if (column?.key && column.key !== 'level') keys.add(column.key);
+    });
+    classTable.forEach((row) => {
+      if (!row || typeof row !== 'object') return;
+      Object.keys(row).forEach((key) => {
+        if (key !== 'level') keys.add(key);
+      });
+    });
+    return [...keys];
   };
 
   const renderStandardTable = () => {
@@ -142,7 +161,7 @@ export default function ClassDetail({ classData }) {
             <th>Уровень</th>
             <th>Особенности</th>
             {extraCols.map(col => (
-              <th key={col}>{columnLabels[col] || col}</th>
+              <th key={col}>{getColumnLabel(col)}</th>
             ))}
           </tr>
         </thead>
@@ -291,15 +310,14 @@ export default function ClassDetail({ classData }) {
         </div>
       )}
 
-      {/* Таблицы: если есть кастомные, показываем только их, иначе стандартную */}
-      {tables.length === 0 ? (
-        <div className={styles.classTable}>
-          <h3>Таблица классов</h3>
-          {renderStandardTable()}
-        </div>
-      ) : (
+      <div className={styles.classTable}>
+        <h3>Таблица классов</h3>
+        {renderStandardTable()}
+      </div>
+
+      {tables.length > 0 && (
         <div className={styles.customTables}>
-          <h3>Таблицы</h3>
+          <h3>Дополнительные таблицы</h3>
           {renderCustomTables()}
         </div>
       )}
