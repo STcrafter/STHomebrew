@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
 import FilterPanel from '../components/FilterPanel';
@@ -10,7 +10,13 @@ import { useFavorites } from '../context/FavoritesContext';
 import styles from './CategoryList.module.css';
 import { pluralizeRu } from '../utils/helpers';
 import { getSortOptions, sortItems, toggleSortDirection } from '../utils/sorting';
-import { defaultListViewState, loadListViewPreferences, saveListViewPreferences } from '../utils/listViewPreferences';
+import {
+  defaultListViewState,
+  loadListViewPreferences,
+  saveListViewPreferences,
+  searchParamsFromView,
+  viewFromSearchParams,
+} from '../utils/listViewPreferences';
 import { categories } from '../config/categories';
 import { useCategoryData } from '../hooks/useCategoryData';
 
@@ -22,15 +28,22 @@ export default function CategoryList() {
   const headerRef = useRef(null);
   const gridRef = useRef(null);
 
+  const [searchParams, setSearchParams] = useSearchParams();
   const [preferences, setPreferences] = useState(() => loadListViewPreferences());
-  const view = preferences[category] ?? defaultListViewState;
+  const savedView = preferences[category] ?? defaultListViewState;
+  const searchKey = searchParams.toString();
+  // URL parameters override saved preferences field by field, so a shared
+  // link can set a filter without discarding the rest of the user's setup.
+  const view = useMemo(
+    () => viewFromSearchParams(savedView, new URLSearchParams(searchKey), category),
+    [savedView, searchKey, category]
+  );
   const { search, filters, sortField, sortDirection, showFavorites } = view;
 
   const updateCurrentView = (updater) => {
-    setPreferences(prev => ({
-      ...prev,
-      [category]: updater(prev[category] ?? defaultListViewState),
-    }));
+    const nextView = updater(view);
+    setPreferences(prev => ({ ...prev, [category]: nextView }));
+    setSearchParams(searchParamsFromView(nextView, category), { replace: true });
   };
 
   useEffect(() => {

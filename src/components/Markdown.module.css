@@ -112,6 +112,18 @@
   text-indent: 0;
 }
 
+/* ----- Кросс-ссылки: [spell:id], [item:id], [feat:id] ----- */
+.markdown .link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown .link:hover,
+.markdown .link:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
 /* ----- Тултип: [tooltip: текст] ----- */
 .markdown .tooltip {
   position: relative;

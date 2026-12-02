@@ -6,7 +6,8 @@ import { useCategoryData } from '../hooks/useCategoryData';
 export default function Breadcrumbs() {
   const location = useLocation();
   const params = useParams();
-  const { category, id } = params;
+  const { id, subclassId } = params;
+  const category = params.category ?? (subclassId ? 'classes' : undefined);
   const { getById } = useCategoryData(category);
   const pathnames = location.pathname.split('/').filter(x => x);
 
@@ -25,10 +26,20 @@ export default function Breadcrumbs() {
     crumbs.push({ label: categoryLabel, path: `/category/${category}` });
   }
 
-  // Если есть id, добавляем объект (последний, без ссылки)
+  // Если есть id, добавляем объект. Перед подклассом класс остаётся ссылкой.
   if (id) {
-    const objectName = getById(id)?.name ?? id;
-    crumbs.push({ label: objectName, path: null });
+    const object = getById(id);
+    const objectName = object?.name ?? id;
+    crumbs.push({
+      label: objectName,
+      path: subclassId ? `/category/${category}/${id}` : null,
+    });
+
+    if (subclassId) {
+      const subclass = (object?.subclasses || [])
+        .find((entry) => String(entry.id ?? entry.name) === String(subclassId));
+      crumbs.push({ label: subclass?.name ?? subclassId, path: null });
+    }
   }
 
   return (

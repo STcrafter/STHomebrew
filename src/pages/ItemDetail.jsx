@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import styles from './ItemDetail.module.css';
 import FavoriteButton from '../components/FavoriteButton';
 import Breadcrumbs from '../components/Breadcrumbs';
@@ -6,7 +6,10 @@ import { categoryViews } from '../config/categoryViews';
 import { useCategoryData } from '../hooks/useCategoryData';
 
 export default function ItemDetail() {
-  const { category, id } = useParams();
+  const params = useParams();
+  const category = params.category ?? (params.subclassId ? 'classes' : undefined);
+  const { id, subclassId } = params;
+  const navigate = useNavigate();
   const { getById, getNeighbours } = useCategoryData(category);
   const item = getById(id);
   const { prev: prevItem, next: nextItem } = getNeighbours(id);
@@ -21,6 +24,21 @@ export default function ItemDetail() {
   }
 
   const Detail = categoryViews[category]?.Detail;
+  const detailProps = {
+    item,
+    ...(category === 'classes'
+      ? {
+          selectedSubclassId: subclassId ?? null,
+          onSubclassChange: (nextSubclassId) => {
+            navigate(
+              nextSubclassId
+                ? `/category/classes/${item.id}/${nextSubclassId}`
+                : `/category/classes/${item.id}`
+            );
+          },
+        }
+      : {}),
+  };
 
   return (
     <div className={styles.page} id="main-content">
@@ -31,7 +49,7 @@ export default function ItemDetail() {
         <FavoriteButton id={item.id} className={styles.favoriteIcon} />
       </div>
       <div className={styles.content}>
-        {Detail ? <Detail key={item.id} item={item} /> : <p>Нет данных для этой категории</p>}
+        {Detail ? <Detail key={item.id} {...detailProps} /> : <p>Нет данных для этой категории</p>}
       </div>
       <div className={styles.navigation}>
         {prevItem && (

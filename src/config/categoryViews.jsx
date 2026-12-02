@@ -8,8 +8,14 @@ import FeatDetail from '../components/details/FeatDetail';
 import SubclassDetail from '../components/details/SubclassDetail';
 import HomeRuleDetail from '../components/details/HomeRuleDetail';
 
-function ClassDetailView({ item }) {
-  return <ClassDetail classData={item} />;
+function ClassDetailView({ item, selectedSubclassId, onSubclassChange }) {
+  return (
+    <ClassDetail
+      classData={item}
+      selectedSubclassId={selectedSubclassId}
+      onSubclassChange={onSubclassChange}
+    />
+  );
 }
 
 export const categoryViews = {

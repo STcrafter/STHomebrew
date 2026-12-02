@@ -1,3 +1,4 @@
+import { categories } from '../config/categories.js';
 import { getSortOptions } from './sorting.js';
 
 export const LIST_VIEW_STORAGE_KEY = 'listViewPreferences';
@@ -56,6 +57,77 @@ export function normalizeListViewState(value, category) {
   }
 
   return result;
+}
+
+const splitParam = (value) =>
+  String(value ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+
+export function viewFromSearchParams(savedView, searchParams, category) {
+  const result = normalizeListViewState(savedView, category);
+  const params = searchParams instanceof URLSearchParams
+    ? searchParams
+    : new URLSearchParams(searchParams ?? '');
+
+  if (params.has('search')) result.search = params.get('search') ?? '';
+
+  if (params.has('sort')) {
+    const sortField = params.get('sort');
+    if (getSortOptions(category).some((option) => option.field === sortField)) {
+      result.sortField = sortField;
+    }
+  }
+
+  if (params.has('dir')) {
+    const direction = params.get('dir');
+    if (direction === 'asc' || direction === 'desc') result.sortDirection = direction;
+  }
+
+  if (params.has('favorites')) {
+    const value = (params.get('favorites') ?? '').toLowerCase();
+    result.showFavorites = value !== '0' && value !== 'false';
+  }
+
+  const filters = { ...result.filters };
+  for (const field of categories[category]?.filters ?? []) {
+    const includeParam = params.get(field);
+    const excludeParam = params.get(`exclude_${field}`);
+    if (includeParam === null && excludeParam === null) continue;
+
+    const current = filters[field] ?? { include: [], exclude: [] };
+    const next = {
+      include: includeParam === null ? current.include : splitParam(includeParam),
+      exclude: excludeParam === null ? current.exclude : splitParam(excludeParam),
+    };
+    if (next.include.length === 0 && next.exclude.length === 0) delete filters[field];
+    else filters[field] = next;
+  }
+  result.filters = filters;
+
+  return result;
+}
+
+export function searchParamsFromView(view, category) {
+  const normalized = normalizeListViewState(view, category);
+  const params = new URLSearchParams();
+
+  if (normalized.search) params.set('search', normalized.search);
+  if (normalized.sortField !== defaultListViewState.sortField) {
+    params.set('sort', normalized.sortField);
+  }
+  if (normalized.sortDirection !== defaultListViewState.sortDirection) {
+    params.set('dir', normalized.sortDirection);
+  }
+  if (normalized.showFavorites) params.set('favorites', '1');
+
+  for (const [field, state] of Object.entries(normalized.filters)) {
+    if (state.include.length > 0) params.set(field, state.include.join(','));
+    if (state.exclude.length > 0) params.set(`exclude_${field}`, state.exclude.join(','));
+  }
+
+  return params;
 }
 
 export function loadListViewPreferences(storage = globalThis.localStorage) {

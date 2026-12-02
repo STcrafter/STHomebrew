@@ -71,6 +71,38 @@ test('every [table:id] reference in data resolves to a generated table', () => {
   assert.deepEqual(missing, [], `unresolved table refs: ${missing.join(', ')}`);
 });
 
+test('every cross-link in data resolves to a catalog entry', () => {
+  const categories = { spell: 'spells', item: 'items', feat: 'feats' };
+  const ids = Object.fromEntries(
+    Object.entries(categories).map(([prefix, category]) => [
+      prefix,
+      new Set(data[category].map((entry) => entry.id)),
+    ])
+  );
+  const refs = [];
+  const walk = (value) => {
+    if (!value || typeof value !== 'object') return;
+    if (Array.isArray(value)) {
+      value.forEach(walk);
+      return;
+    }
+    for (const child of Object.values(value)) {
+      if (typeof child === 'string') {
+        for (const match of child.matchAll(/\[(spell|item|feat):([^\]]+)\]/g)) {
+          refs.push({ prefix: match[1], id: match[2].trim() });
+        }
+      } else {
+        walk(child);
+      }
+    }
+  };
+  Object.values(data).forEach(walk);
+  const missing = refs
+    .filter((ref) => !ids[ref.prefix].has(ref.id))
+    .map((ref) => `${ref.prefix}:${ref.id}`);
+  assert.deepEqual(missing, [], `unresolved cross-links: ${missing.join(', ')}`);
+});
+
 test('every image path in data points to a file in public', () => {
   const paths = [];
   const walk = (value) => {

@@ -10,8 +10,28 @@ const columnLabels = {
   proficiency_bonus: 'Бонус мастерства',
 };
 
-export default function ClassDetail({ classData }) {
-  const [selectedSubclass, setSelectedSubclass] = useState(null);
+const slugify = (value) =>
+  String(value ?? '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+
+const getFeatureAnchorId = (feature, classId, subclass) => {
+  if (feature?.id) return String(feature.id);
+  const parts = [
+    classId,
+    subclass ? (subclass.id ?? slugify(subclass.name)) : null,
+    feature?.level,
+    slugify(feature?.name) || 'feature',
+  ];
+  return parts.filter((part) => part !== null && part !== undefined && part !== '').join('-');
+};
+
+export default function ClassDetail({ classData, selectedSubclassId, onSubclassChange }) {
+  const [internalSubclass, setInternalSubclass] = useState(null);
+  const isSubclassControlled = selectedSubclassId !== undefined;
+  const selectedSubclass = isSubclassControlled ? selectedSubclassId : internalSubclass;
   const scrollTimer = useRef(null);
   useEffect(() => () => clearTimeout(scrollTimer.current), []);
   const [openSections, setOpenSections] = useState({
@@ -36,15 +56,35 @@ export default function ClassDetail({ classData }) {
   );
 
   const displayFeatures = useMemo(() => {
-    const baseFeatures = features.map(f => ({ ...f, isSubclass: false }));
+    const usedAnchorIds = new Set();
+    const withAnchor = (feature, isSubclass, subclass = null) => {
+      const baseId = getFeatureAnchorId(feature, classData?.id, subclass);
+      let anchorId = baseId;
+      let suffix = 2;
+      while (usedAnchorIds.has(anchorId)) {
+        anchorId = `${baseId}-${suffix}`;
+        suffix += 1;
+      }
+      usedAnchorIds.add(anchorId);
+      return {
+        ...feature,
+        isSubclass,
+        anchorId,
+        subclassName: subclass?.name ?? null,
+        subclassSource: subclass?.source ?? null,
+      };
+    };
+
+    const baseFeatures = features.map(f => withAnchor(f, false));
     if (!selectedSubclass) {
       return baseFeatures;
     }
-    const subclass = subclasses.find(s => String(s.id ?? s.name) === selectedSubclass);
+    const subclass = subclasses.find(s => String(s.id ?? s.name) === String(selectedSubclass));
     if (!subclass) return baseFeatures;
-    const subclassFeatures = resolveFeatures(subclass.features).map(f => ({ ...f, isSubclass: true }));
+    const subclassFeatures = resolveFeatures(subclass.features)
+      .map(f => withAnchor(f, true, subclass));
     return [...baseFeatures, ...subclassFeatures].sort((a, b) => (a.level || 0) - (b.level || 0));
-  }, [features, subclasses, selectedSubclass]);
+  }, [features, subclasses, selectedSubclass, classData?.id]);
 
   if (!classData) return <div>Данные класса не найдены</div>;
 
@@ -52,7 +92,7 @@ export default function ClassDetail({ classData }) {
     setOpenSections(prev => ({ ...prev, [section]: !prev[section] }));
   };
 
-  const handleFeatureClick = (level) => {
+  const handleFeatureClick = (level, anchorId = null) => {
     if (!openSections.features) {
       setOpenSections(prev => ({ ...prev, features: true }));
     }
@@ -60,12 +100,19 @@ export default function ClassDetail({ classData }) {
     setOpenSections(prev => ({ ...prev, [levelKey]: true }));
     clearTimeout(scrollTimer.current);
     scrollTimer.current = setTimeout(() => {
-      const el = document.getElementById(`level-${level}`);
+      const target = anchorId ? document.getElementById(anchorId) : null;
+      const el = target || document.getElementById(`level-${level}`);
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       if (el) {
         el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
       }
     }, 150);
+  };
+
+  const selectSubclass = (value) => {
+    const next = value || null;
+    if (isSubclassControlled) onSubclassChange?.(next);
+    else setInternalSubclass(next);
   };
 
   const getFeaturesForLevel = (level) => {
@@ -82,8 +129,15 @@ export default function ClassDetail({ classData }) {
     return Object.keys(groups).sort((a, b) => Number(a) - Number(b));
   };
 
-  const getFeatureName = (feature) =>
-    `${feature.name || 'Без названия'}${feature.optional ? ' (опционально)' : ''}`;
+  const getFeatureName = (feature) => {
+    const base = `${feature.name || 'Без названия'}${feature.optional ? ' (опционально)' : ''}`;
+    if (!feature.isSubclass) return base;
+    const subclassLabel = feature.subclassName
+      ? ` — умение подкласса ${feature.subclassName}`
+      : ' — умение подкласса';
+    const source = feature.source || feature.subclassSource;
+    return `${base}${subclassLabel}${source ? ` (${source})` : ''}`;
+  };
 
   const renderFeatures = () => {
     const levels = groupFeaturesByLevel();
@@ -111,8 +165,12 @@ export default function ClassDetail({ classData }) {
               </button>
               {isLevelOpen && (
                 <div id={`level-${level}-content`} className={styles.levelContent}>
-                  {levelFeatures.map((feature, idx) => (
-                    <div key={idx} className={`${styles.featureItem} ${feature.isSubclass ? styles.subclassFeature : ''}`}>
+                  {levelFeatures.map((feature) => (
+                    <div
+                      key={feature.anchorId}
+                      id={feature.anchorId}
+                      className={`${styles.featureItem} ${feature.isSubclass ? styles.subclassFeature : ''}`}
+                    >
                       <div className={styles.featureName}>{getFeatureName(feature)}</div>
                       <div className={styles.featureDescription}>
                         <Markdown content={feature.description} />
@@ -238,8 +296,17 @@ export default function ClassDetail({ classData }) {
                 <td>
                   {features.length > 0 ? (
                     features.map((f, idx) => (
-                      <span key={idx} className={f.isSubclass ? styles.subclassFeatureInTable : ''}>
-                        {getFeatureName(f)}
+                      <span key={f.anchorId} className={f.isSubclass ? styles.subclassFeatureInTable : ''}>
+                        <a
+                          href={`#${f.anchorId}`}
+                          className={styles.featureLink}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            handleFeatureClick(f.level, f.anchorId);
+                          }}
+                        >
+                          {getFeatureName(f)}
+                        </a>
                         {idx < features.length - 1 ? ', ' : ''}
                       </span>
                     ))
@@ -389,13 +456,25 @@ export default function ClassDetail({ classData }) {
         {classData.author && <div><strong>Автор:</strong> {classData.author}</div>}
       </div>
 
+      {Array.isArray(classData.spell_classes) && classData.spell_classes.length > 0 && (
+        <div className={styles.spellListLink}>
+          <Link
+            to={`/category/spells?${new URLSearchParams({
+              classes: classData.spell_classes.join(','),
+            }).toString()}`}
+          >
+            Список заклинаний
+          </Link>
+        </div>
+      )}
+
       {subclasses.length > 0 && (
         <div className={styles.subclassSelector}>
           <label htmlFor="subclass-select">Подкласс:</label>
           <select
             id="subclass-select"
             value={selectedSubclass || ''}
-            onChange={(e) => setSelectedSubclass(e.target.value || null)}
+            onChange={(e) => selectSubclass(e.target.value)}
           >
             <option value="">Без подкласса</option>
             {subclasses.map((sub) => (
@@ -413,6 +492,12 @@ export default function ClassDetail({ classData }) {
                   </p>
                 )}
                 <Markdown content={subclass.description || 'Описание подкласса отсутствует'} />
+                <Link
+                  to={`/category/subclasses/${subclass.id ?? subclass.name}`}
+                  className={styles.subclassPageLink}
+                >
+                  Открыть страницу подкласса
+                </Link>
               </div>
             );
           })()}
