@@ -129,8 +129,11 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
     return Object.keys(groups).sort((a, b) => Number(a) - Number(b));
   };
 
+  const getFeatureLabel = (feature) =>
+    `${feature.name || 'Без названия'}${feature.optional ? ' (опционально)' : ''}`;
+
   const getFeatureName = (feature) => {
-    const base = `${feature.name || 'Без названия'}${feature.optional ? ' (опционально)' : ''}`;
+    const base = getFeatureLabel(feature);
     if (!feature.isSubclass) return base;
     const subclassLabel = feature.subclassName
       ? ` — умение подкласса ${feature.subclassName}`
@@ -305,7 +308,7 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
                             handleFeatureClick(f.level, f.anchorId);
                           }}
                         >
-                          {getFeatureName(f)}
+                          {getFeatureLabel(f)}
                         </a>
                         {idx < features.length - 1 ? ', ' : ''}
                       </span>
@@ -459,9 +462,9 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
       {Array.isArray(classData.spell_classes) && classData.spell_classes.length > 0 && (
         <div className={styles.spellListLink}>
           <Link
-            to={`/category/spells?${new URLSearchParams({
-              classes: classData.spell_classes.join(','),
-            }).toString()}`}
+            to={`/category/spells?${new URLSearchParams(
+              classData.spell_classes.map((name) => ['classes', name])
+            ).toString()}`}
           >
             Список заклинаний
           </Link>

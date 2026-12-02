@@ -59,11 +59,11 @@ export function normalizeListViewState(value, category) {
   return result;
 }
 
-const splitParam = (value) =>
-  String(value ?? '')
-    .split(',')
-    .map((entry) => entry.trim())
-    .filter(Boolean);
+const readParamValues = (params, name) => {
+  const values = params.getAll(name);
+  if (values.length === 0) return null;
+  return values.map((entry) => entry.trim()).filter(Boolean);
+};
 
 export function viewFromSearchParams(savedView, searchParams, category) {
   const result = normalizeListViewState(savedView, category);
@@ -92,14 +92,14 @@ export function viewFromSearchParams(savedView, searchParams, category) {
 
   const filters = { ...result.filters };
   for (const field of categories[category]?.filters ?? []) {
-    const includeParam = params.get(field);
-    const excludeParam = params.get(`exclude_${field}`);
-    if (includeParam === null && excludeParam === null) continue;
+    const includeValues = readParamValues(params, field);
+    const excludeValues = readParamValues(params, `exclude_${field}`);
+    if (includeValues === null && excludeValues === null) continue;
 
     const current = filters[field] ?? { include: [], exclude: [] };
     const next = {
-      include: includeParam === null ? current.include : splitParam(includeParam),
-      exclude: excludeParam === null ? current.exclude : splitParam(excludeParam),
+      include: includeValues ?? current.include,
+      exclude: excludeValues ?? current.exclude,
     };
     if (next.include.length === 0 && next.exclude.length === 0) delete filters[field];
     else filters[field] = next;
@@ -123,8 +123,8 @@ export function searchParamsFromView(view, category) {
   if (normalized.showFavorites) params.set('favorites', '1');
 
   for (const [field, state] of Object.entries(normalized.filters)) {
-    if (state.include.length > 0) params.set(field, state.include.join(','));
-    if (state.exclude.length > 0) params.set(`exclude_${field}`, state.exclude.join(','));
+    for (const value of state.include) params.append(field, value);
+    for (const value of state.exclude) params.append(`exclude_${field}`, value);
   }
 
   return params;

@@ -59,6 +59,11 @@ test('subclass route selects the subclass and renders its features', async () =>
     assert.match(html, /умение подкласса Acrobat/);
     assert.match(html, /href="\/category\/classes\/class-dancer"/);
     assert.match(html, /Acrobat<\/span>/);
+
+    const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0];
+    assert.ok(table, 'class table is missing');
+    assert.ok(!table.includes('умение подкласса'), 'table cell must not repeat subclass attribution');
+    assert.ok(!table.includes('Complete Dancer (2024)'), 'table cell must not repeat the source');
   });
 });
 

@@ -9,6 +9,7 @@
  * - ссылки `[table:id]` на общие таблицы из data/tables.js
  * - `[tooltip: текст]` — подсказка
  * - `[spell:id]`, `[item:id]`, `[feat:id]` — кросс-ссылки на записи каталога
+ * - `[spell:id|текст]` — кросс-ссылка с авторской подписью
  *
  * Модуль не зависит от React — только разбор текста в структуры данных.
  */
@@ -20,7 +21,7 @@ const LINK_CATEGORIES = {
   item: 'items',
   feat: 'feats',
 };
-const INLINE_LINK_RE = /^\[(spell|item|feat):([^\]]+)\]$/;
+const INLINE_LINK_RE = /^\[(spell|item|feat):([^|\]]+)(?:\|([^\]]+))?\]$/;
 
 const HEADING_RE = /^(#{1,3})\s+(.+)$/;
 const INLINE_TABLE_REF_RE = /\[table:([^\]]+)\]/g;
@@ -32,7 +33,7 @@ const MONSTER_CLOSE = '[/monster]';
 /**
  * Разбирает инлайновую разметку в массив токенов:
  * { type: 'text' | 'bold' | 'italic' | 'bolditalic' | 'tooltip', value }
- * { type: 'link', category, id } — кросс-ссылка на каталог
+ * { type: 'link', category, id, label? } — кросс-ссылка на каталог
  */
 export const parseInline = (text) => {
   const source = String(text ?? '');
@@ -55,10 +56,12 @@ export const parseInline = (text) => {
     } else if (token.startsWith('*')) {
       tokens.push({ type: 'italic', value: token.slice(1, -1) });
     } else if (link) {
+      const label = link[3]?.trim();
       tokens.push({
         type: 'link',
         category: LINK_CATEGORIES[link[1]],
         id: link[2].trim(),
+        ...(label ? { label } : {}),
       });
     } else {
       tokens.push({ type: 'tooltip', value: token.slice(TOOLTIP_PREFIX.length, -1).trim() });

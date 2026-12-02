@@ -41,6 +41,19 @@ test('parseInline turns cross-links into tokens with route categories', () => {
   );
 });
 
+test('cross-links can carry author-provided text after a pipe', () => {
+  assert.deepEqual(parseInline('[spell:fireball|Огненный шар]'), [
+    { type: 'link', category: 'spells', id: 'fireball', label: 'Огненный шар' },
+  ]);
+});
+
+test('cross-links render the provided text instead of the slug', () => {
+  const html = renderMarkdown('См. [spell:fireball|Огненный шар].');
+
+  assert.match(html, /<a[^>]*href="\/category\/spells\/fireball"[^>]*>Огненный шар<\/a>/);
+  assert.ok(!html.includes('>fireball<'));
+});
+
 test('unknown cross-link prefixes stay plain text', () => {
   assert.deepEqual(parseInline('[condition:prone]'), [
     { type: 'text', value: '[condition:prone]' },
