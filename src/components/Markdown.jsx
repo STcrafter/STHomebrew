@@ -31,7 +31,7 @@ const renderInline = (text, keyPrefix) =>
       case 'link':
         return (
           <Link key={key} to={`/category/${token.category}/${token.id}`} className={styles.link}>
-            {token.id}
+            {token.label || token.id}
           </Link>
         );
       case 'text':

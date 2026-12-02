@@ -89,7 +89,8 @@ test('every cross-link in data resolves to a catalog entry', () => {
     for (const child of Object.values(value)) {
       if (typeof child === 'string') {
         for (const match of child.matchAll(/\[(spell|item|feat):([^\]]+)\]/g)) {
-          refs.push({ prefix: match[1], id: match[2].trim() });
+          const id = match[2].split('|')[0].trim();
+          refs.push({ prefix: match[1], id });
         }
       } else {
         walk(child);

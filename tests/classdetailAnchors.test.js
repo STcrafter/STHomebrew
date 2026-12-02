@@ -168,6 +168,32 @@ test('subclass features get deterministic ids and carry the subclass name and so
   assert.match(html, /Complete Dancer \(2024\)/);
 });
 
+test('the class table shows only feature labels, not subclass attribution', () => {
+  const html = renderClass({
+    ...baseClass,
+    class_table: [{ level: 3, proficiency_bonus: 2 }],
+    subclasses: [
+      {
+        id: 'sub-1',
+        name: 'Путь фанатика',
+        source: 'Complete Dancer (2024)',
+        features: [
+          { id: 'sub-feature-known', level: 3, name: 'Flame Dance', description: 'Описание', optional: false },
+        ],
+      },
+    ],
+  }, { selectedSubclassId: 'sub-1' });
+
+  const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0];
+  assert.ok(table, 'class table is missing');
+  assert.match(table, />Flame Dance<\/a>/);
+  assert.ok(!table.includes('умение подкласса'), 'table cell must not repeat subclass attribution');
+  assert.ok(!table.includes('Complete Dancer (2024)'), 'table cell must not repeat the source');
+
+  // The feed keeps the full attribution.
+  assert.match(html, /умение подкласса Путь фанатика/);
+});
+
 test('a class with spell classes links to the filtered spell list', () => {
   const html = renderClass({
     ...baseClass,
@@ -177,8 +203,9 @@ test('a class with spell classes links to the filtered spell list', () => {
   assert.match(html, /Список заклинаний/);
   const href = html.match(/href="([^"]*\/category\/spells[^"]*)"/)?.[1];
   assert.ok(href, 'spell list link is missing');
-  const params = new URLSearchParams(href.split('?')[1]);
-  assert.equal(params.get('classes'), 'Бард,Волшебник');
+  const query = href.split('?')[1].replaceAll('&amp;', '&');
+  const params = new URLSearchParams(query);
+  assert.deepEqual(params.getAll('classes'), ['Бард', 'Волшебник']);
 });
 
 test('a class without spell classes has no spell list link', () => {

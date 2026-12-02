@@ -63,9 +63,34 @@ test('a complete view serializes to shareable search params', () => {
   assert.equal(params.get('sort'), 'level');
   assert.equal(params.get('dir'), 'desc');
   assert.equal(params.get('favorites'), '1');
-  assert.equal(params.get('classes'), 'Бард,Волшебник');
-  assert.equal(params.get('level'), '3');
-  assert.equal(params.get('exclude_level'), '1');
+  assert.deepEqual(params.getAll('classes'), ['Бард', 'Волшебник']);
+  assert.deepEqual(params.getAll('level'), ['3']);
+  assert.deepEqual(params.getAll('exclude_level'), ['1']);
+});
+
+test('filter values containing commas survive a round trip', () => {
+  const view = {
+    search: '',
+    filters: { classes: { include: ['Бард, Волшебник'], exclude: [] } },
+    sortField: 'name',
+    sortDirection: 'asc',
+    showFavorites: false,
+  };
+  const params = searchParamsFromView(view, 'spells');
+  assert.deepEqual(params.getAll('classes'), ['Бард, Волшебник']);
+
+  const parsed = viewFromSearchParams({}, params, 'spells');
+  assert.deepEqual(parsed.filters.classes, { include: ['Бард, Волшебник'], exclude: [] });
+});
+
+test('repeated filter params are all applied', () => {
+  const view = viewFromSearchParams(
+    {},
+    new URLSearchParams('classes=Бард&classes=Волшебник'),
+    'spells'
+  );
+
+  assert.deepEqual(view.filters.classes, { include: ['Бард', 'Волшебник'], exclude: [] });
 });
 
 test('default view values are omitted from search params', () => {
