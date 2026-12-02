@@ -17,6 +17,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/category/:category" element={<CategoryList />} />
+          <Route path="/category/classes/:id/:subclassId" element={<ItemDetail />} />
           <Route path="/category/:category/:id" element={<ItemDetail />} />
           <Route path="/constructor" element={<Constructor />} />
           <Route path="*" element={<Navigate to="/" replace />} />

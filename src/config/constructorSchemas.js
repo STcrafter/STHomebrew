@@ -76,7 +76,6 @@
       { key: 'multiclass', label: 'Мультикласс (JSON: requirements, gains)', type: 'json', placeholder: '{"requirements": ["Ловкость 13"], "gains": "Лёгкая броня"}' },
       { key: 'proficiencies', label: 'Владения (JSON)', type: 'json', placeholder: '{"armor": ["Лёгкая броня"]}' },
       { key: 'equipment', label: 'Снаряжение (JSON или строка)', type: 'json', allowString: true, placeholder: '{"choices": [{"a": ["Кинжал"], "b": ["10 зм"]}], "gold": "2к4 × 10"}' },
-      { key: 'class_table', label: 'Таблица классов (JSON)', type: 'json', placeholder: '[{"level": 1, "proficiency_bonus": 2}]' },
       { key: 'columns', label: 'Колонки таблицы классов (JSON)', type: 'json', placeholder: '[{"key": "slots_1", "label": "1", "group": "Ячейки заклинаний"}]' },
       { key: 'features', label: 'Способности (массив)', type: 'array', subfields: [
         { key: 'id', label: 'ID (якорь)', type: 'text' },

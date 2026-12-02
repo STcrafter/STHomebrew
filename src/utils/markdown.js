@@ -8,11 +8,19 @@
  * - pipe-таблицы в стиле markdown
  * - ссылки `[table:id]` на общие таблицы из data/tables.js
  * - `[tooltip: текст]` — подсказка
+ * - `[spell:id]`, `[item:id]`, `[feat:id]` — кросс-ссылки на записи каталога
  *
  * Модуль не зависит от React — только разбор текста в структуры данных.
  */
 
-export const INLINE_RE = /(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*]+\*|\[tooltip:[^\]]*\])/g;
+export const INLINE_RE = /(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*]+\*|\[tooltip:[^\]]*\]|\[(?:spell|item|feat):[^\]]+\])/g;
+
+const LINK_CATEGORIES = {
+  spell: 'spells',
+  item: 'items',
+  feat: 'feats',
+};
+const INLINE_LINK_RE = /^\[(spell|item|feat):([^\]]+)\]$/;
 
 const HEADING_RE = /^(#{1,3})\s+(.+)$/;
 const INLINE_TABLE_REF_RE = /\[table:([^\]]+)\]/g;
@@ -24,6 +32,7 @@ const MONSTER_CLOSE = '[/monster]';
 /**
  * Разбирает инлайновую разметку в массив токенов:
  * { type: 'text' | 'bold' | 'italic' | 'bolditalic' | 'tooltip', value }
+ * { type: 'link', category, id } — кросс-ссылка на каталог
  */
 export const parseInline = (text) => {
   const source = String(text ?? '');
@@ -38,12 +47,19 @@ export const parseInline = (text) => {
     }
 
     const token = match[0];
+    const link = INLINE_LINK_RE.exec(token);
     if (token.startsWith('***')) {
       tokens.push({ type: 'bolditalic', value: token.slice(3, -3) });
     } else if (token.startsWith('**')) {
       tokens.push({ type: 'bold', value: token.slice(2, -2) });
     } else if (token.startsWith('*')) {
       tokens.push({ type: 'italic', value: token.slice(1, -1) });
+    } else if (link) {
+      tokens.push({
+        type: 'link',
+        category: LINK_CATEGORIES[link[1]],
+        id: link[2].trim(),
+      });
     } else {
       tokens.push({ type: 'tooltip', value: token.slice(TOOLTIP_PREFIX.length, -1).trim() });
     }

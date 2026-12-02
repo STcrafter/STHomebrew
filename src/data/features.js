@@ -16,7 +16,10 @@ export const featureDictionary = {
 export function resolveFeature(feature) {
   if (!feature || !feature.ref) return feature;
   const definition = featureDictionary[feature.ref];
-  if (!definition) return feature;
+  if (!definition) {
+    console.warn(`[features] Unknown feature ref: ${feature.ref}`);
+    return feature;
+  }
   return {
     ...feature,
     name: feature.name || definition.name,

@@ -1,4 +1,5 @@
 import { Fragment, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { tables } from '../data/tables.js';
 import { parseMarkdown, parseInline } from '../utils/markdown.js';
 import { resolveStatblocks } from '../utils/statblocks.js';
@@ -26,6 +27,12 @@ const renderInline = (text, keyPrefix) =>
           <span key={key} className={styles.tooltip} tabIndex={0} data-tip={token.value}>
             i
           </span>
+        );
+      case 'link':
+        return (
+          <Link key={key} to={`/category/${token.category}/${token.id}`} className={styles.link}>
+            {token.id}
+          </Link>
         );
       case 'text':
       default:
