@@ -5,6 +5,7 @@ import classes from '../src/data/classes.js';
 import subclasses from '../src/data/subclasses.js';
 import { featureDictionary, resolveFeature } from '../src/data/features.js';
 import { progressions } from '../src/data/progression.js';
+import { constructorSchemas } from '../src/config/constructorSchemas.js';
 
 const dancer = classes.find((classData) => classData.id === 'class-dancer');
 const allFeatures = [
@@ -65,6 +66,33 @@ test('every feature has a stable id and an explicit optional flag', () => {
   }
 });
 
+test('every feature ref resolves in the shared dictionary', () => {
+  const referenced = allFeatures.filter((feature) => feature.ref);
+  assert.ok(referenced.length > 0, 'в данных нет ни одной ссылки на общее умение');
+
+  for (const feature of referenced) {
+    assert.ok(
+      Object.hasOwn(featureDictionary, feature.ref),
+      `${feature.id}: неизвестный ref «${feature.ref}»`
+    );
+    assert.equal(typeof resolveFeature(feature).name, 'string');
+  }
+});
+
+test('unknown feature refs warn and keep the original entry', () => {
+  const feature = { id: 'feature-unknown-ref', ref: 'missing-definition' };
+  const originalWarn = console.warn;
+  const warnings = [];
+  console.warn = (message) => warnings.push(message);
+  try {
+    assert.equal(resolveFeature(feature), feature);
+  } finally {
+    console.warn = originalWarn;
+  }
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /Unknown feature ref: missing-definition/);
+});
+
 test('repeated typical features are stored as refs to one dictionary', () => {
   const classRefs = dancer.features.filter((feature) => feature.ref);
   assert.equal(classRefs.filter((feature) => feature.ref === 'ability-score-improvement').length, 4);
@@ -116,4 +144,9 @@ test('class tables come from progression.csv rather than hand-written JSON', () 
 test('grouped columns are data, not a special-case table', () => {
   const groups = dancer.columns.map((column) => column.group);
   assert.deepEqual(groups, ['Танец', 'Танец']);
+});
+
+test('class constructor does not offer hand-written progression', () => {
+  const fields = constructorSchemas.classes.fields.map((field) => field.key);
+  assert.ok(!fields.includes('class_table'), 'class_table генерируется из CSV, а не заполняется вручную');
 });

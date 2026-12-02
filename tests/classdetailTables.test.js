@@ -80,3 +80,61 @@ test('standard progression renders without custom tables', () => {
   assert.match(html, /Таблица классов/);
   assert.ok(!html.includes('Дополнительные таблицы'));
 });
+
+test('grouped columns render a two-row header with rowSpan and colSpan', () => {
+  const html = renderClass({
+    ...baseClass,
+    columns: [
+      { key: 'aura', label: 'Аура' },
+      { key: 'slots_1', label: '1', group: 'Ячейки заклинаний' },
+      { key: 'slots_2', label: '2', group: 'Ячейки заклинаний' },
+    ],
+    class_table: [
+      { level: 1, proficiency_bonus: 2, aura: '—', slots_1: 2, slots_2: '—' },
+    ],
+  });
+
+  const thead = html.match(/<thead>[\s\S]*?<\/thead>/)?.[0];
+  assert.ok(thead, 'не найдена шапка таблицы классов');
+  const rows = thead.match(/<tr>[\s\S]*?<\/tr>/g) || [];
+  assert.equal(rows.length, 2, 'группированная шапка должна состоять из двух строк');
+
+  assert.match(rows[0], /<th[^>]*rowspan="2"[^>]*>Уровень<\/th>/i);
+  assert.match(rows[0], /<th[^>]*rowspan="2"[^>]*>Особенности<\/th>/i);
+  assert.match(rows[0], /<th[^>]*rowspan="2"[^>]*>Бонус мастерства<\/th>/i);
+  assert.match(rows[0], /<th[^>]*rowspan="2"[^>]*>Аура<\/th>/i);
+  assert.match(
+    rows[0],
+    /<th[^>]*colspan="2"[^>]*scope="colgroup"[^>]*>Ячейки заклинаний<\/th>/i,
+    'группа должна растягиваться на обе колонки'
+  );
+  assert.match(rows[1], /<th[^>]*scope="col"[^>]*>1<\/th>/i);
+  assert.match(rows[1], /<th[^>]*scope="col"[^>]*>2<\/th>/i);
+});
+
+test('non-contiguous groups with the same name are not merged', () => {
+  const html = renderClass({
+    ...baseClass,
+    columns: [
+      { key: 'first', label: 'Первая', group: 'Общая группа' },
+      { key: 'other', label: 'Другая', group: 'Другая группа' },
+      { key: 'second', label: 'Вторая', group: 'Общая группа' },
+    ],
+    class_table: [
+      { level: 1, proficiency_bonus: 2, first: 1, other: 2, second: 3 },
+    ],
+  });
+
+  const thead = html.match(/<thead>[\s\S]*?<\/thead>/)?.[0];
+  assert.ok(thead, 'не найдена шапка таблицы классов');
+  const firstRow = thead.match(/<tr>[\s\S]*?<\/tr>/)?.[0];
+  assert.ok(firstRow, 'не найдена первая строка шапки');
+
+  const groupHeaders = [...firstRow.matchAll(/scope="colgroup"[^>]*>([^<]+)</gi)]
+    .map((match) => match[1]);
+  assert.deepEqual(groupHeaders, ['Общая группа', 'Другая группа', 'Общая группа']);
+  assert.ok(
+    !/<th[^>]*colspan="2"[^>]*scope="colgroup"/i.test(firstRow),
+    'несмежные группы не должны склеиваться в один colSpan'
+  );
+});
