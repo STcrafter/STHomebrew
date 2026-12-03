@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import classes from '../src/data/classes.js';
 import subclasses from '../src/data/subclasses.js';
 import { featureDictionary, resolveFeature } from '../src/data/features.js';
@@ -123,19 +124,42 @@ test('nested subclasses are compiled from the standalone id-based source', () =>
   }
 });
 
-test('class tables come from progression.csv rather than hand-written JSON', () => {
-  const csv = fs.readFileSync('src/data/tables/progression.csv', 'utf8');
-  const lines = csv.trim().split(/\r?\n/);
-  assert.equal(lines.length, 21, 'progression.csv must have a header and 20 levels');
-  assert.match(lines[0], /class_id,level,proficiency_bonus/);
-
-  const dancerRows = progressions[dancer.id];
-  assert.equal(dancerRows.length, 20);
-  assert.deepEqual(
-    dancerRows.map((row) => row.level),
-    Array.from({ length: 20 }, (_, index) => index + 1)
+test('class tables come from a per-class progression CSV rather than hand-written JSON', () => {
+  const progressionDir = 'src/data/tables/progression';
+  assert.ok(
+    !fs.existsSync('src/data/tables/progression.csv'),
+    'progression.csv must be split into per-class files'
   );
-  assert.equal(dancer.class_table, dancerRows);
+  assert.ok(fs.existsSync(progressionDir), `${progressionDir} must exist`);
+
+  const files = fs.readdirSync(progressionDir).filter((file) => file.endsWith('.csv'));
+  assert.ok(files.length > 0, 'per-class progression directory is empty');
+
+  for (const classData of classes) {
+    const file = path.join(progressionDir, `${classData.id}.csv`);
+    assert.ok(fs.existsSync(file), `${classData.id}: missing ${file}`);
+
+    const csv = fs.readFileSync(file, 'utf8');
+    const lines = csv.trim().split(/\r?\n/);
+    assert.equal(lines.length, 21, `${file} must have a header and 20 levels`);
+    assert.match(lines[0], /class_id,level,proficiency_bonus/);
+
+    const headers = lines[0].split(',');
+    for (const column of classData.columns || []) {
+      assert.ok(
+        headers.includes(column.key),
+        `${file}: header is missing the "${column.key}" column`
+      );
+    }
+
+    const rows = progressions[classData.id];
+    assert.equal(rows.length, 20, `${classData.id}: progression is missing`);
+    assert.deepEqual(
+      rows.map((row) => row.level),
+      Array.from({ length: 20 }, (_, index) => index + 1)
+    );
+    assert.equal(classData.class_table, rows);
+  }
 
   const source = fs.readFileSync('src/data/classes.js', 'utf8');
   assert.ok(!source.includes('"class_table"'), 'class_table must not be hand-written in classes.js');
