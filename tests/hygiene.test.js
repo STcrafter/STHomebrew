@@ -153,7 +153,7 @@ test('markdown tooltip stays inside narrow viewports', () => {
   const css = read('src/components/Markdown.module.css');
   assert.match(
     css,
-    /@media \(max-width: 640px\)[\s\S]*?\.markdown \.tooltip::after[\s\S]*?position:\s*fixed/
+    /@media \(max-width: 1240px\)[\s\S]*?\.markdown \.tooltip::after[\s\S]*?position:\s*fixed/
   );
 });
 

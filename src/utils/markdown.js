@@ -31,6 +31,17 @@ const MONSTER_OPEN = '[monster]';
 const MONSTER_CLOSE = '[/monster]';
 
 /**
+ * Убирает инлайновые маркеры из текста подсказки.
+ * Подсказка выводится через CSS `content: attr(data-tip)`, поэтому
+ * `**жирный**` внутри неё не рендерится, а показывается звёздочками.
+ */
+const stripInlineMarkup = (value) =>
+  value
+    .replace(/\*\*\*([^*]+)\*\*\*/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1');
+
+/**
  * Разбирает инлайновую разметку в массив токенов:
  * { type: 'text' | 'bold' | 'italic' | 'bolditalic' | 'tooltip', value }
  * { type: 'link', category, id, label? } — кросс-ссылка на каталог
@@ -64,7 +75,10 @@ export const parseInline = (text) => {
         ...(label ? { label } : {}),
       });
     } else {
-      tokens.push({ type: 'tooltip', value: token.slice(TOOLTIP_PREFIX.length, -1).trim() });
+      tokens.push({
+        type: 'tooltip',
+        value: stripInlineMarkup(token.slice(TOOLTIP_PREFIX.length, -1).trim()),
+      });
     }
 
     lastIndex = match.index + token.length;

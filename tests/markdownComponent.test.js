@@ -103,6 +103,12 @@ test('tooltip renders as a data-tip marker', () => {
   assert.ok(!html.includes('[tooltip:'));
 });
 
+test('tooltip strips inline markdown markers', () => {
+  const html = renderMarkdown('[tooltip: **Важно.** Обычный текст]');
+  assert.match(html, /data-tip="Важно\. Обычный текст"/);
+  assert.ok(!html.includes('**'));
+});
+
 test('tooltip text escapes HTML', () => {
   const html = renderMarkdown('[tooltip:<img src=x onerror=alert(1)>]');
   assert.ok(!html.includes('<img'));
