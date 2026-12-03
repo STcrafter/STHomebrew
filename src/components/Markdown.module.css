@@ -219,3 +219,26 @@
   opacity: 1;
   visibility: visible;
 }
+
+/* На узких экранах показываем подсказку у нижнего края окна:
+   так она не выходит за пределы страницы и не обрезается контейнерами. */
+@media (max-width: 640px) {
+  .markdown .tooltip::after {
+    position: fixed;
+    top: auto;
+    bottom: 1rem;
+    left: 50%;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    transform: translateX(-50%) translateY(4px);
+  }
+
+  .markdown .tooltip:hover::after,
+  .markdown .tooltip:focus::after {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .markdown .tooltip::before {
+    display: none;
+  }
+}

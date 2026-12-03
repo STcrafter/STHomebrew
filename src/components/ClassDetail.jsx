@@ -333,24 +333,31 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
     return tables.map((table, index) => (
       <div key={index} className={styles.customTable}>
         <h4>{table.title || `Таблица ${index + 1}`}</h4>
-        <table>
-          <thead>
-            <tr>
-              {table.headers.map((header, i) => (
-                <th key={i}>{header}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {table.rows.map((row, i) => (
-              <tr key={i}>
-                {row.map((cell, j) => (
-                  <td key={j}>{cell}</td>
+        <div
+          className={styles.tableScroll}
+          role="region"
+          aria-label={table.title || `Таблица ${index + 1}`}
+          tabIndex={0}
+        >
+          <table>
+            <thead>
+              <tr>
+                {table.headers.map((header, i) => (
+                  <th key={i}>{header}</th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {table.rows.map((row, i) => (
+                <tr key={i}>
+                  {row.map((cell, j) => (
+                    <td key={j}>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     ));
   };
@@ -509,7 +516,14 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
 
       <div className={styles.classTable}>
         <h3>Таблица классов</h3>
-        {renderStandardTable()}
+        <div
+          className={styles.tableScroll}
+          role="region"
+          aria-label="Таблица классов"
+          tabIndex={0}
+        >
+          {renderStandardTable()}
+        </div>
       </div>
 
       {tables.length > 0 && (

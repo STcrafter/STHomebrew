@@ -113,6 +113,18 @@
   color: var(--text-secondary);
 }
 
+.tableScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 6px;
+}
+
+.tableScroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .classTable table {
   width: 100%;
   border-collapse: collapse;
@@ -146,7 +158,8 @@
   border-radius: 10px;
   border: 1px solid var(--border-color);
   margin-bottom: 1rem;
-  overflow: hidden;
+  /* Не обрезаем тултипы из Markdown внутри раскрытых секций. */
+  overflow: visible;
 }
 
 .sectionHeader {
@@ -162,6 +175,12 @@
   text-align: left;
   transition: background 0.15s;
   color: var(--text-secondary);
+  border-radius: 9px 9px 0 0;
+}
+
+/* В свёрнутой секции кнопка — единственный ребёнок, скругляем все углы. */
+.sectionHeader:last-child {
+  border-radius: 9px;
 }
 
 .sectionHeader:hover {
