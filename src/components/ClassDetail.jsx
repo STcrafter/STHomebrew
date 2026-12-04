@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './ClassDetail.module.css';
 import Markdown from './Markdown';
+import ClassSpellsPanel from './ClassSpellsPanel';
 import { pluralizeRu } from '../utils/helpers';
 import { resolveFeatures } from '../data/features.js';
 
@@ -9,6 +10,8 @@ const columnLabels = {
   level: 'Уровень',
   proficiency_bonus: 'Бонус мастерства',
 };
+
+const tabOrder = ['class', 'spells'];
 
 const slugify = (value) =>
   String(value ?? '')
@@ -39,6 +42,7 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
     proficiencies: false,
     equipment: false,
   });
+  const [activeTab, setActiveTab] = useState('class');
 
   const features = useMemo(
     () => resolveFeatures(classData?.features),
@@ -88,6 +92,8 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
 
   if (!classData) return <div>Данные класса не найдены</div>;
 
+  const showTabs = classData.spellcaster === true;
+
   const toggleSection = (section) => {
     setOpenSections(prev => ({ ...prev, [section]: !prev[section] }));
   };
@@ -113,6 +119,20 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
     const next = value || null;
     if (isSubclassControlled) onSubclassChange?.(next);
     else setInternalSubclass(next);
+  };
+
+  const handleTabKeyDown = (event) => {
+    const currentIndex = tabOrder.indexOf(activeTab);
+    let nextIndex = null;
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabOrder.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabOrder.length) % tabOrder.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = tabOrder.length - 1;
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextTab = tabOrder[nextIndex];
+    setActiveTab(nextTab);
+    document.getElementById(`class-tab-${nextTab}`)?.focus();
   };
 
   const getFeaturesForLevel = (level) => {
@@ -333,24 +353,31 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
     return tables.map((table, index) => (
       <div key={index} className={styles.customTable}>
         <h4>{table.title || `Таблица ${index + 1}`}</h4>
-        <table>
-          <thead>
-            <tr>
-              {table.headers.map((header, i) => (
-                <th key={i}>{header}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {table.rows.map((row, i) => (
-              <tr key={i}>
-                {row.map((cell, j) => (
-                  <td key={j}>{cell}</td>
+        <div
+          className={styles.tableScroll}
+          role="region"
+          aria-label={table.title || `Таблица ${index + 1}`}
+          tabIndex={0}
+        >
+          <table>
+            <thead>
+              <tr>
+                {table.headers.map((header, i) => (
+                  <th key={i}>{header}</th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {table.rows.map((row, i) => (
+                <tr key={i}>
+                  {row.map((cell, j) => (
+                    <td key={j}>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     ));
   };
@@ -416,8 +443,8 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
     );
   };
 
-  return (
-    <div className={styles.classPage}>
+  const classContent = (
+    <>
       {classData.image && (
         <div className={styles.imageWrapper}>
           <img
@@ -459,7 +486,7 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
         {classData.author && <div><strong>Автор:</strong> {classData.author}</div>}
       </div>
 
-      {Array.isArray(classData.spell_classes) && classData.spell_classes.length > 0 && (
+      {!showTabs && Array.isArray(classData.spell_classes) && classData.spell_classes.length > 0 && (
         <div className={styles.spellListLink}>
           <Link
             to={`/category/spells?${new URLSearchParams(
@@ -509,7 +536,14 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
 
       <div className={styles.classTable}>
         <h3>Таблица классов</h3>
-        {renderStandardTable()}
+        <div
+          className={styles.tableScroll}
+          role="region"
+          aria-label="Таблица классов"
+          tabIndex={0}
+        >
+          {renderStandardTable()}
+        </div>
       </div>
 
       {tables.length > 0 && (
@@ -600,6 +634,61 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
             {renderFeatures()}
           </div>
         )}
+      </div>
+    </>
+  );
+
+  if (!showTabs) {
+    return <div className={styles.classPage}>{classContent}</div>;
+  }
+
+  return (
+    <div className={styles.classPage}>
+      <div className={styles.tabBar} role="tablist" aria-label="Разделы класса">
+        <button
+          type="button"
+          role="tab"
+          id="class-tab-class"
+          aria-controls="class-panel-class"
+          aria-selected={activeTab === 'class'}
+          tabIndex={activeTab === 'class' ? 0 : -1}
+          className={`${styles.tabButton} ${activeTab === 'class' ? styles.tabButtonActive : ''}`}
+          onClick={() => setActiveTab('class')}
+          onKeyDown={handleTabKeyDown}
+        >
+          Класс
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="class-tab-spells"
+          aria-controls="class-panel-spells"
+          aria-selected={activeTab === 'spells'}
+          tabIndex={activeTab === 'spells' ? 0 : -1}
+          className={`${styles.tabButton} ${activeTab === 'spells' ? styles.tabButtonActive : ''}`}
+          onClick={() => setActiveTab('spells')}
+          onKeyDown={handleTabKeyDown}
+        >
+          Заклинания
+        </button>
+      </div>
+      <div
+        role="tabpanel"
+        id="class-panel-class"
+        aria-labelledby="class-tab-class"
+        className={styles.tabPanel}
+        hidden={activeTab !== 'class'}
+      >
+        {classContent}
+      </div>
+      <div
+        role="tabpanel"
+        id="class-panel-spells"
+        aria-labelledby="class-tab-spells"
+        className={styles.tabPanel}
+        hidden={activeTab !== 'spells'}
+      >
+        {activeTab === 'spells' && <ClassSpellsPanel classData={classData} />}
       </div>
     </div>
   );

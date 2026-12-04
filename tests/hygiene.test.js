@@ -133,6 +133,30 @@ test('markdown tooltip has hover and focus styles', () => {
   assert.match(css, /\.markdown \.tooltip:focus-visible/);
 });
 
+test('class progression table scrolls inside its card', () => {
+  const jsx = read('src/components/ClassDetail.jsx');
+  assert.match(jsx, /styles\.tableScroll/);
+
+  const css = read('src/components/ClassDetail.module.css');
+  assert.match(css, /\.tableScroll\s*\{[^}]*overflow-x:\s*auto/s);
+});
+
+test('class sections do not clip markdown tooltips', () => {
+  const css = read('src/components/ClassDetail.module.css');
+  const section = css.match(/\.section\s*\{[^}]*\}/s)?.[0] ?? '';
+  assert.ok(section, '.section styles are missing');
+  assert.match(section, /overflow:\s*visible/);
+  assert.ok(!/overflow:\s*hidden/.test(section), '.section must not clip tooltip popups');
+});
+
+test('markdown tooltip stays inside narrow viewports', () => {
+  const css = read('src/components/Markdown.module.css');
+  assert.match(
+    css,
+    /@media \(max-width: 1240px\)[\s\S]*?\.markdown \.tooltip::after[\s\S]*?position:\s*fixed/
+  );
+});
+
 test('unused ClassTable component is removed', () => {
   assert.ok(!fs.existsSync('src/components/ClassTable.jsx'));
   assert.ok(!fs.existsSync('src/components/ClassTable.module.css'));

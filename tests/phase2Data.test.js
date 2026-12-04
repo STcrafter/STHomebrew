@@ -6,6 +6,7 @@ import classes from '../src/data/classes.js';
 import subclasses from '../src/data/subclasses.js';
 import { featureDictionary, resolveFeature } from '../src/data/features.js';
 import { progressions } from '../src/data/progression.js';
+import { spellLists } from '../src/data/spellLists.js';
 import { constructorSchemas } from '../src/config/constructorSchemas.js';
 
 const dancer = classes.find((classData) => classData.id === 'class-dancer');
@@ -173,4 +174,40 @@ test('grouped columns are data, not a special-case table', () => {
 test('class constructor does not offer hand-written progression', () => {
   const fields = constructorSchemas.classes.fields.map((field) => field.key);
   assert.ok(!fields.includes('class_table'), 'class_table генерируется из CSV, а не заполняется вручную');
+});
+
+test('spellcaster classes have generated spell lists', () => {
+  const spellcasters = classes.filter((classData) => classData.spellcaster === true);
+  assert.ok(spellcasters.some((classData) => classData.id === 'class-healer'));
+
+  for (const classData of spellcasters) {
+    assert.ok(
+      Object.hasOwn(spellLists, classData.id),
+      `spell list for ${classData.id} is missing`
+    );
+    assert.ok(Array.isArray(spellLists[classData.id]));
+  }
+});
+
+test('spell list rows match the class spell contract', () => {
+  const classIds = new Set(classes.map((classData) => classData.id));
+
+  for (const [classId, entries] of Object.entries(spellLists)) {
+    assert.ok(classIds.has(classId), `unknown class id in spellLists: ${classId}`);
+    const names = new Set();
+
+    for (const row of entries) {
+      assert.equal(typeof row.name, 'string');
+      assert.ok(row.name.trim(), `empty spell name in ${classId}`);
+      assert.ok(Number.isInteger(row.level) && row.level >= 0 && row.level <= 9);
+      assert.equal(typeof row.school, 'string');
+      assert.equal(typeof row.components, 'string');
+      assert.equal(typeof row.concentration, 'boolean');
+      assert.equal(typeof row.ritual, 'boolean');
+
+      const key = row.name.trim().toLowerCase();
+      assert.ok(!names.has(key), `duplicate spell in ${classId}: ${row.name}`);
+      names.add(key);
+    }
+  }
 });

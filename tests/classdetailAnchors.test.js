@@ -214,6 +214,26 @@ test('a class without spell classes has no spell list link', () => {
   assert.ok(!html.includes('Список заклинаний'));
 });
 
+test('a spellcaster class renders class and spell tabs without the legacy link', () => {
+  const html = renderClass({
+    ...baseClass,
+    spellcaster: true,
+    spell_classes: ['Целитель'],
+  });
+
+  assert.match(html, /role="tablist"/);
+  assert.match(html, /id="class-tab-class"[^>]*>Класс</);
+  assert.match(html, /id="class-tab-spells"[^>]*>Заклинания</);
+  assert.match(html, /id="class-panel-class"/);
+  assert.match(html, /id="class-panel-spells"/);
+  assert.ok(!html.includes('Список заклинаний'));
+});
+
+test('a class without spellcaster has no tabs', () => {
+  const html = renderClass(baseClass);
+  assert.ok(!html.includes('role="tablist"'));
+});
+
 test('base features are not marked as subclass features', () => {
   const html = renderClass({
     ...baseClass,
