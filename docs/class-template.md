@@ -1,7 +1,7 @@
 # Шаблон класса
 
 Класс добавляется в массив `classes` в `src/data/classes.js`. Таблица уровней
-генерируется из `src/data/tables/progression.csv` в `class_table` автоматически —
+генерируется из `src/data/tables/progression/<class-id>.csv` в `class_table` автоматически —
 вручную её в объект класса не добавляют. Подклассы лежат отдельно в
 `src/data/subclasses.js` и подключаются через `subclass_ids`.
 
