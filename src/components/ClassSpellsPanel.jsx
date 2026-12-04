@@ -116,7 +116,6 @@ export default function ClassSpellsPanel({ classData, loadSpells = loadClassSpel
                     <tr>
                       <th>Название</th>
                       <th>Уровень</th>
-                      <th>Компоненты</th>
                       <th>Метки</th>
                     </tr>
                   </thead>
@@ -129,7 +128,6 @@ export default function ClassSpellsPanel({ classData, loadSpells = loadClassSpel
                           ) : spell.name}
                         </td>
                         <td>{spell.level === 0 ? 'Заговор' : spell.level}</td>
-                        <td>{spell.components}</td>
                         <td>
                           <span className={styles.badges}>
                             {spell.concentration === true && (

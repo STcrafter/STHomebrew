@@ -122,6 +122,9 @@ test('ready rows render a linked homebrew name, plain external name, and badges'
 
     assert.match(panel.container.textContent, /Концентрация/);
     assert.match(panel.container.textContent, /Заговор/);
+
+    const headers = [...panel.container.querySelectorAll('thead th')].map((th) => th.textContent);
+    assert.deepEqual(headers, ['Название', 'Уровень', 'Метки'], 'components column must not be shown');
   } finally {
     await panel.cleanup();
   }
