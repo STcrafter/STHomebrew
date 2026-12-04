@@ -3,13 +3,13 @@
 // repeating the same name and description at every level.
 export const featureDictionary = {
   'ability-score-improvement': {
-    name: 'Ability Score Improvement',
+    name: 'Увеличение характеристик',
     description:
-      'You gain the Ability Score Improvement feat or another feat of your choice for which you qualify.',
+      'Вы получаете черту «Увеличение характеристик» или другую черту на ваш выбор, требованиям которой вы соответствуете.',
   },
   'subclass-feature': {
-    name: 'Subclass feature',
-    description: 'You gain a feature from your chosen subclass.',
+    name: 'Умение подкласса',
+    description: 'Вы получаете умение выбранного подкласса.',
   },
 };
 

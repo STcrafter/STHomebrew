@@ -85,9 +85,11 @@ export default function ClassDetail({ classData, selectedSubclassId, onSubclassC
     }
     const subclass = subclasses.find(s => String(s.id ?? s.name) === String(selectedSubclass));
     if (!subclass) return baseFeatures;
+    // The generic subclass-feature placeholder is replaced by the chosen subclass's own features.
+    const visibleBase = baseFeatures.filter(f => f.ref !== 'subclass-feature');
     const subclassFeatures = resolveFeatures(subclass.features)
       .map(f => withAnchor(f, true, subclass));
-    return [...baseFeatures, ...subclassFeatures].sort((a, b) => (a.level || 0) - (b.level || 0));
+    return [...visibleBase, ...subclassFeatures].sort((a, b) => (a.level || 0) - (b.level || 0));
   }, [features, subclasses, selectedSubclass, classData?.id]);
 
   if (!classData) return <div>Данные класса не найдены</div>;

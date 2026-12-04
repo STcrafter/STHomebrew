@@ -110,7 +110,7 @@ test('repeated typical features are stored as refs to one dictionary', () => {
   const asiNames = dancer.features
     .filter((feature) => feature.ref === 'ability-score-improvement')
     .map((feature) => resolveFeature(feature).name);
-  assert.deepEqual(new Set(asiNames), new Set(['Ability Score Improvement']));
+  assert.deepEqual(new Set(asiNames), new Set(['Увеличение характеристик']));
 });
 
 test('nested subclasses are compiled from the standalone id-based source', () => {

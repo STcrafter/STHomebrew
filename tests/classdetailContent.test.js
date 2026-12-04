@@ -74,8 +74,40 @@ test('referenced and optional features render in the feature list', () => {
     ],
   });
 
-  assert.match(html, /Ability Score Improvement/);
+  assert.match(html, /Увеличение характеристик/);
   assert.match(html, /Плащ танцора \(опционально\)/);
+});
+
+test('selecting a subclass hides the generic subclass-feature placeholder', () => {
+  const classData = {
+    ...baseClass,
+    features: [
+      { id: 'sc-placeholder', level: 3, ref: 'subclass-feature', optional: false },
+    ],
+    subclasses: [
+      {
+        id: 'sub-1',
+        name: 'Подкласс один',
+        features: [
+          { id: 'sub-1-f3', level: 3, name: 'Особенность подкласса', description: 'Описание', optional: false },
+        ],
+      },
+    ],
+  };
+
+  const withoutSubclass = renderClass(classData);
+  assert.match(withoutSubclass, />Умение подкласса</);
+
+  const withSubclass = renderToStaticMarkup(
+    React.createElement(
+      StaticRouter,
+      { location: '/' },
+      React.createElement(ClassDetail, { classData, selectedSubclassId: 'sub-1' })
+    )
+  );
+  assert.ok(!withSubclass.includes('>Умение подкласса<'), 'placeholder must disappear when a subclass is selected');
+  assert.ok(!withSubclass.includes('id="sc-placeholder"'), 'placeholder anchor must disappear');
+  assert.match(withSubclass, /Особенность подкласса/);
 });
 
 test('grouped columns render a two-row table header', () => {
