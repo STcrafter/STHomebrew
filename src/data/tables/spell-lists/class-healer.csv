@@ -1,1 +1,149 @@
 name,level,school,components,concentration,ritual
+Blade Ward,0,Ограждение,[нет в источнике],false,false
+Buff,0,Преобразование,"В, С",false,false
+Elementalism,0,Преобразование,[нет в источнике],false,false
+Friends,0,Очарование,[нет в источнике],true,false
+Guidance,0,Прорицание,[нет в источнике],true,false
+Light,0,Эвокация,[нет в источнике],false,false
+Mage Hand,0,Воплощение,[нет в источнике],false,false
+Mending,0,Преобразование,[нет в источнике],false,false
+Message,0,Преобразование,[нет в источнике],false,false
+Resistance,0,Прорицание,[нет в источнике],true,false
+Spare the Dying,0,Некромантия,[нет в источнике],false,false
+Mold Earth,0,Преобразование,[нет в источнике],false,false
+Shape Water,0,Преобразование,[нет в источнике],false,false
+Alarm,1,Ограждение,[нет в источнике],false,true
+Bless,1,Очарование,[нет в источнике],true,false
+Comprehend Languages,1,Прорицание,[нет в источнике],false,true
+Create or Destroy Water,1,Воплощение,[нет в источнике],false,false
+Cure Wounds,1,Ограждение,[нет в источнике],false,false
+Detect Magic,1,Прорицание,[нет в источнике],true,true
+Detect Poison and Disease,1,Прорицание,[нет в источнике],true,true
+Expeditious Retreat,1,Преобразование,[нет в источнике],true,false
+Faerie Fire,1,Эвокация,[нет в источнике],true,false
+False Life,1,Некромантия,[нет в источнике],false,false
+Feather Fall,1,Преобразование,[нет в источнике],false,false
+Healing Word,1,Ограждение,[нет в источнике],false,false
+Helping Hand,1,Преобразование,"В, С",false,false
+Heroism,1,Очарование,[нет в источнике],true,false
+Jump,1,Преобразование,[нет в источнике],false,false
+Longstrider,1,Преобразование,[нет в источнике],false,false
+Mage Armor,1,Ограждение,[нет в источнике],false,false
+Protection from Evil and Good,1,Ограждение,[нет в источнике],true,false
+Purify Food and Drink,1,Преобразование,[нет в источнике],false,true
+Sanctuary,1,Ограждение,[нет в источнике],false,false
+Shield of Faith,1,Ограждение,[нет в источнике],true,false
+Absorb Elements,1,Ограждение,[нет в источнике],false,false
+Adrenaline Rush,2,Преобразование,"В, С",false,false
+Aid,2,Ограждение,[нет в источнике],false,false
+Calm Emotions,2,Очарование,[нет в источнике],true,false
+Darkvision,2,Преобразование,[нет в источнике],false,false
+Enhance Ability,2,Преобразование,[нет в источнике],true,false
+Enlarge/Reduce,2,Преобразование,[нет в источнике],true,false
+Gentle Repose,2,Некромантия,[нет в источнике],false,true
+Invisibility,2,Иллюзия,[нет в источнике],true,false
+Lesser Restoration,2,Ограждение,[нет в источнике],false,false
+Locate Animals or Plants,2,Прорицание,[нет в источнике],false,false
+Magic Weapon,2,Преобразование,[нет в источнике],true,false
+Misty Step,2,Воплощение,[нет в источнике],false,false
+Prayer of Healing,2,Ограждение,[нет в источнике],false,false
+Protection from Poison,2,Ограждение,[нет в источнике],false,false
+Rope Trick,2,Воплощение,[нет в источнике],false,false
+See Invisibility,2,Прорицание,[нет в источнике],false,false
+Silence,2,Ограждение,[нет в источнике],true,true
+Spider Climb,2,Преобразование,[нет в источнике],true,false
+Warding Bond,2,Ограждение,[нет в источнике],false,false
+Air Bubble,2,Воплощение,[нет в источнике],false,false
+Borrowed Knowledge,2,Прорицание,[нет в источнике],false,false
+Death Armor,2,Некромантия,[нет в источнике],false,false
+Healing Spirit,2,Воплощение,[нет в источнике],true,false
+Regenerating Ward,2,Ограждение,[нет в источнике],true,false
+Vortex Warp,2,Воплощение,[нет в источнике],false,false
+Aura of Vitality,3,Ограждение,[нет в источнике],true,false
+Beacon of Hope,3,Ограждение,[нет в источнике],true,false
+Counterspell,3,Ограждение,[нет в источнике],false,false
+Create Food and Water,3,Воплощение,[нет в источнике],false,false
+Daylight,3,Эвокация,[нет в источнике],false,false
+Dispel Magic,3,Ограждение,[нет в источнике],false,false
+Feign Death,3,Некромантия,[нет в источнике],false,false
+Fly,3,Преобразование,[нет в источнике],true,false
+Haste,3,Преобразование,[нет в источнике],true,false
+Leomund’s Tiny Hut,3,Эвокация,[нет в источнике],false,false
+Mass Healing Word,3,Ограждение,[нет в источнике],false,false
+Protection from Energy,3,Ограждение,[нет в источнике],true,false
+Remove Curse,3,Ограждение,[нет в источнике],false,false
+Revivify,3,Ограждение,[нет в источнике],false,false
+Sending,3,Прорицание,[нет в источнике],false,false
+Speak with Dead,3,Некромантия,[нет в источнике],false,false
+Synergize,3,Преобразование,"В, С",true,false
+Tongues,3,Преобразование,[нет в источнике],false,false
+Water Breathing,3,Преобразование,[нет в источнике],false,true
+Catnap,3,Очарование,[нет в источнике],false,false
+Intellect Fortress,3,Ограждение,[нет в источнике],true,false
+Life Transference,3,Некромантия,[нет в источнике],false,false
+Aura of Life,4,Ограждение,[нет в источнике],true,false
+Aura of Purity,4,Ограждение,[нет в источнике],true,false
+Death Ward,4,Ограждение,[нет в источнике],false,false
+Dimension Door,4,Воплощение,[нет в источнике],false,false
+Fire Shield,4,Эвокация,[нет в источнике],false,false
+Freedom of Movement,4,Ограждение,[нет в источнике],false,false
+Greater Invisibility,4,Иллюзия,[нет в источнике],true,false
+Heroic Sacrifice,4,Ограждение,"В, С",false,false
+Locate Creature,4,Прорицание,[нет в источнике],true,false
+Mordenkainen’s Private Sanctum,4,Воплощение,[нет в источнике],false,false
+Otiluke’s Resilient Sphere,4,Ограждение,[нет в источнике],false,false
+Protection from Malady,4,Ограждение,"В, С",false,false
+Stoneskin,4,Преобразование,[нет в источнике],true,false
+Unlock Potential,4,Преобразование,"В, С",true,false
+Antilife Shell,5,Ограждение,[нет в источнике],true,false
+Awaken,5,Преобразование,[нет в источнике],false,false
+Circle of Power,5,Ограждение,[нет в источнике],true,false
+Contact Other Plane,5,Прорицание,[нет в источнике],false,true
+Creation,5,Иллюзия,[нет в источнике],false,false
+Greater Enhance Ability,5,Преобразование,"В, С, М",true,false
+Greater Restoration,5,Ограждение,[нет в источнике],false,false
+Jotunn Transformation,5,Преобразование,"В, С, М",true,false
+Legend Lore,5,Прорицание,[нет в источнике],false,false
+Mass Cure Wounds,5,Ограждение,[нет в источнике],false,false
+Raise Dead,5,Некромантия,[нет в источнике],false,false
+Reincarnate,5,Некромантия,[нет в источнике],false,false
+Telekinesis,5,Преобразование,[нет в источнике],true,false
+Teleportation Circle,5,Воплощение,[нет в источнике],false,false
+Alustriel’s Mooncloak,5,Ограждение,[нет в источнике],true,false
+Holy Weapon,5,Эвокация,[нет в источнике],true,false
+Skill Empowerment,5,Преобразование,[нет в источнике],true,false
+Spirit Lantern,5,Некромантия,[нет в источнике],false,false
+Exoskeleton,6,Преобразование,"В, С, М",true,false
+Find the Path,6,Прорицание,[нет в источнике],true,false
+Forbiddance,6,Ограждение,[нет в источнике],false,true
+Globe of Invulnerability,6,Ограждение,[нет в источнике],true,false
+Heal,6,Ограждение,[нет в источнике],false,false
+Heroes’ Feast,6,Воплощение,[нет в источнике],false,false
+Tasha’s Bubbling Cauldron,6,Воплощение,[нет в источнике],false,false
+True Seeing,6,Прорицание,[нет в источнике],false,false
+Word of Recall,6,Воплощение,[нет в источнике],false,false
+Fizban’s Platinum Shield,6,Ограждение,[нет в источнике],true,false
+Aura of Evasion,7,Ограждение,[нет в источнике],true,false
+Elemental Body,7,Преобразование,"В, С",true,false
+Etherealness,7,Воплощение,[нет в источнике],false,false
+Instant Refreshment,7,Ограждение,"В, С, М",false,false
+Life Siphon,7,Некромантия,"В, С, М",true,false
+Mordenkainen’s Magnificent Mansion,7,Воплощение,[нет в источнике],false,false
+Power Word Fortify,7,Очарование,[нет в источнике],false,false
+Regenerate,7,Преобразование,[нет в источнике],false,false
+Resurrection,7,Некромантия,[нет в источнике],false,false
+Simbul’s Synostodweomer,7,Преобразование,[нет в источнике],false,false
+Teleport,7,Воплощение,[нет в источнике],false,false
+Antimagic Field,8,Ограждение,[нет в источнике],true,false
+Demiplane,8,Воплощение,[нет в источнике],false,false
+Greater Aid,8,Ограждение,"В, С, М",false,false
+Holy Aura,8,Ограждение,[нет в источнике],true,false
+Iron Body,8,Преобразование,[нет в источнике],false,false
+Mind Blank,8,Ограждение,[нет в источнике],false,false
+Telepathy,8,Прорицание,[нет в источнике],false,false
+Foresight,9,Прорицание,[нет в источнике],false,false
+Mass Heal,9,Прорицание,[нет в источнике],false,false
+Power Word Heal,9,Прорицание,[нет в источнике],false,false
+Total Refreshment,9,Ограждение,"В, С, М",false,false
+True Resurrection,9,Прорицание,[нет в источнике],false,false
+Invulnerability,9,Ограждение,[нет в источнике],true,false
