@@ -432,7 +432,15 @@ const classes = [
     "healer-vow-of-the-augmenter",
     "healer-vow-of-the-martyr",
     "healer-vow-of-the-protector",
-    "healer-vow-of-the-siphon"
+    "healer-vow-of-the-siphon",
+    "healer-vow-of-the-apothecary",
+    "healer-vow-of-the-diplomat",
+    "healer-vow-of-the-tactician",
+    "healer-vow-of-the-vile",
+    "healer-vow-of-the-battle-medic",
+    "healer-vow-of-the-empath",
+    "healer-vow-of-the-timekeeper",
+    "healer-vow-of-the-witch-doctor"
   ],
   "spell_classes": ["Целитель"],
   "tables": [],
