@@ -106,6 +106,12 @@ test('subclass feature levels and class links use the shared subclass source', (
       'class-druid',
       'class-fighter',
       'class-monk',
+      'class-paladin',
+      'class-ranger',
+      'class-rogue',
+      'class-sorcerer',
+      'class-warlock',
+      'class-wizard',
     ]
   );
 });
